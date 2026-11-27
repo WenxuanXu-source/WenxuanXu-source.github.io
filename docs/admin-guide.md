@@ -143,7 +143,7 @@
 1. GitHub → Settings → Pages → **Source: GitHub Actions**。
 2. **Custom domain** 設為 `www.wenxuanxu.uk`，儲存；憑證就緒後勾選 **Enforce HTTPS**。
 3. DNS：`www` CNAME → `wenxuanxu-source.github.io`；apex 保留 GitHub Pages 的 A 記錄以轉向 `www`。
-4. 推送 `main` 後，Actions 依序執行內容驗證、型別檢查、建置、部署；任何一步失敗都不會上線。
+4. 推送 `main` 後，Actions 依序執行內容驗證、型別檢查、建置、部署；任何一步失敗都不會上線。CI 以 `Asia/Hong_Kong` 解讀只有日期的 `publishedAt`；若你從其他時區發文，請調整 `deploy.yml` 的 `TZ`。
 5. 不要移除 `CNAME`（根目錄與 `public/` 各一份），也不要任意改動 DNS。
 
 若 Pages 仍設為「Deploy from a branch」，第一次 Actions 部署會在 deploy 步驟失敗；把 Source 改為 **GitHub Actions** 後重新執行即可。

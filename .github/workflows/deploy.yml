@@ -17,6 +17,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Date-only publication is interpreted in the author's timezone.
+      # Change this if you publish from another timezone.
+      TZ: Asia/Hong_Kong
     steps:
       - name: Checkout
         uses: actions/checkout@v4

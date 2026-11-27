@@ -135,6 +135,7 @@ Markdown body…
 ```
 
 - Publication URLs are derived from **publishedAt**, not from the commit date.
+- GitHub Actions sets `TZ=Asia/Hong_Kong` so a date-only `publishedAt` is evaluated as a calendar date in the author's timezone rather than the runner's UTC clock. Change `TZ` in `.github/workflows/deploy.yml` if you publish from a different timezone.
 - Creation and publication dates are independent and are entered manually in the CMS. Nothing is pre-filled.
 - `updatedAt` is set when the CMS publishes a revision.
 - Markdown supports headings, lists, tables, block quotes, links, images, code, footnotes, and `$…$` / `$$…$$` KaTeX formulas.
