@@ -1,0 +1,145 @@
+{
+  "title": "オンライン資料",
+  "intro": "人文研究のためのデータベース、デジタル校訂版、図書館、ツール。目新しさよりも息の長い有用性を基準に選んでいます。",
+  "categories": [
+    {
+      "id": "chinese-studies",
+      "name": "中国学",
+      "description": "前近代から近代までの中国語文献の全文庫、目録、参考資料。"
+    },
+    {
+      "id": "japanese-studies",
+      "name": "日本学",
+      "description": "日本文学と書誌学のための書誌データベースとデジタルコレクション。"
+    },
+    {
+      "id": "classics",
+      "name": "古典学・古代世界",
+      "description": "ギリシア語・ラテン語の文献、古代地中海世界の地名辞典とツール。"
+    },
+    {
+      "id": "libraries",
+      "name": "図書館・アーカイブ",
+      "description": "総合リポジトリ、学術誌プラットフォーム、アーカイブコレクション。"
+    }
+  ],
+  "items": [
+    {
+      "id": "ctext",
+      "name": "Chinese Text Project",
+      "url": "https://ctext.org",
+      "description": "前近代中国の文献を集めたオープンアクセスの全文庫。検索可能な校訂版、索引、字典を備える。",
+      "category": "chinese-studies",
+      "tags": ["全文", "参考資料"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "wikisource-zh",
+      "name": "ウィキソース（中国語版）",
+      "url": "https://zh.wikisource.org",
+      "description": "パブリックドメインの中国語文献を共同で整備する図書館。古典籍の翻刻を探すのに便利。",
+      "category": "chinese-studies",
+      "tags": ["全文", "一次資料"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "kotenseki",
+      "name": "古典籍総合データベース",
+      "url": "https://kotenseki.nijl.ac.jp/",
+      "description": "国文学研究資料館が維持する日本古典籍の総合目録。国内各機関の所蔵資料を収録する。",
+      "category": "japanese-studies",
+      "tags": ["目録", "貴重書"],
+      "language": "ja",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "nijl",
+      "name": "国文学研究資料館",
+      "url": "https://www.nijl.ac.jp/en/",
+      "description": "日本文学と書誌学を軸とする研究機関。複数の書誌データベースを公開するデジタルコレクションを持つ。",
+      "category": "japanese-studies",
+      "tags": ["図書館", "データベース"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    },
+    {
+      "id": "persee",
+      "name": "Persée",
+      "url": "https://www.persee.fr",
+      "description": "フランスの人文・社会科学系学術誌のバックナンバーを公開するオープンアクセスのプラットフォーム。",
+      "category": "libraries",
+      "tags": ["学術誌", "オープンアクセス"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "perseus",
+      "name": "Perseus Digital Library",
+      "url": "https://www.perseus.tufts.edu/hopper/",
+      "description": "ギリシア語・ラテン語の古典文献を収めるデジタル図書館。形態分析、翻訳、注釈を備える。",
+      "category": "classics",
+      "tags": ["全文", "古典学"],
+      "language": "en",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "pleiades",
+      "name": "Pleiades",
+      "url": "https://pleiades.stoa.org/",
+      "description": "古代世界の地名を扱う共同編纂の地名辞典。歴史地理を結びつける安定した識別子を提供する。",
+      "category": "classics",
+      "tags": ["地名辞典", "リンクトデータ"],
+      "language": "en",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    },
+    {
+      "id": "jstor",
+      "name": "JSTOR",
+      "url": "https://www.jstor.org",
+      "description": "学術誌、図書、一次資料を収めるデジタル図書館。全文の利用には通常、機関契約が必要。",
+      "category": "libraries",
+      "tags": ["学術誌", "購読"],
+      "language": "en",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    },
+    {
+      "id": "archive-org",
+      "name": "Internet Archive",
+      "url": "https://archive.org",
+      "description": "デジタル化された図書、定期刊行物、音声資料、ウェブアーカイブを収める非営利の図書館。",
+      "category": "libraries",
+      "tags": ["図書館", "デジタル化資料"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    }
+  ]
+}

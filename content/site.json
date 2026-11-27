@@ -1,0 +1,32 @@
+{
+  "title": "Wenxuan Xu's Blog",
+  "displayName": "Wenxuan Xu",
+  "titles": {
+    "en": "Wenxuan Xu's Blog",
+    "zh": "徐文軒的博客",
+    "ja": "徐文軒のブログ"
+  },
+  "displayNames": {
+    "en": "Wenxuan Xu",
+    "zh": "徐文軒",
+    "ja": "徐文軒"
+  },
+  "defaultLanguage": "en",
+  "defaultTheme": "dark",
+  "email": "bunkenjo@gmail.com",
+  "github": "https://github.com/WenxuanXu-source",
+  "defaultCover": "/images/default-cover.svg",
+  "descriptions": {
+    "en": "Essays, reading notes, and a shelf of digital research resources in the Chinese humanities.",
+    "zh": "中國人文學領域的文章、閱讀札記，以及一份數位研究資源書目。",
+    "ja": "中国人文諸学の論考、読書ノート、そしてデジタル研究資料の書棚。"
+  },
+  "footer": {
+    "en": "Essays, reading notes, and a shelf of research resources.",
+    "zh": "文章、閱讀札記，以及一份研究資源書目。",
+    "ja": "論考、読書ノート、そして研究資料の書棚。"
+  },
+  "analytics": {
+    "cloudflareToken": ""
+  }
+}

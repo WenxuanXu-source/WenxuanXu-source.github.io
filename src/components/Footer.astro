@@ -1,0 +1,73 @@
+---
+import type { Lang, SiteSettings } from '../lib/types';
+import { t } from '../lib/i18n';
+import { blogIndexPath, sectionUrl } from '../lib/url';
+
+interface Props {
+  lang: Lang;
+  settings: SiteSettings;
+}
+
+const { lang, settings } = Astro.props;
+const year = new Date().getFullYear();
+const home = sectionUrl(lang, '');
+const cv = sectionUrl(lang, 'cv');
+const resources = sectionUrl(lang, 'resources');
+const displayName = settings.displayNames?.[lang] || settings.displayName;
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href={home}>
+          <span class="brand-name">{displayName}</span>
+          <span class="brand-sub">WenxuanXu.uk</span>
+        </a>
+        <p class="footer-note">{settings.footer[lang]}</p>
+      </div>
+
+      <div class="footer-col">
+        <h2>{t(lang, 'footer.nav')}</h2>
+        <ul>
+          <li><a href={home}>{t(lang, 'nav.home')}</a></li>
+          <li><a href={cv}>{t(lang, 'nav.cv')}</a></li>
+          <li><a href={blogIndexPath(lang)}>{t(lang, 'nav.blog')}</a></li>
+          <li><a href={resources}>{t(lang, 'nav.resources')}</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2>{t(lang, 'footer.connect')}</h2>
+        <ul>
+          {settings.email && <li><a href={`mailto:${settings.email}`}>{settings.email}</a></li>}
+          {settings.github && <li><a href={settings.github} rel="noopener noreferrer" target="_blank">GitHub</a></li>}
+          <li><a href="/rss.xml">RSS</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2>{t(lang, 'footer.source')}</h2>
+        <ul>
+          {settings.github && (
+            <li>
+              <a href={`${settings.github}/WenxuanXu-source.github.io`} rel="noopener noreferrer" target="_blank">
+                GitHub repository
+              </a>
+            </li>
+          )}
+          <li><a href="/admin/">{t(lang, 'footer.admin')}</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} {displayName}</span>
+      <span>{t(lang, 'footer.built')}</span>
+      <a class="footer-admin" href="/admin/" rel="nofollow">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>
+        {t(lang, 'footer.admin')}
+      </a>
+    </div>
+  </div>
+</footer>

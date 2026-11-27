@@ -1,0 +1,145 @@
+{
+  "title": "線上資源",
+  "intro": "人文學研究所需的資料庫、數位版本、圖書館與工具。所收各項以長期可用為準，不求新異。",
+  "categories": [
+    {
+      "id": "chinese-studies",
+      "name": "漢學研究",
+      "description": "前現代與現代中文文獻的全文資料庫、目錄與工具書。"
+    },
+    {
+      "id": "japanese-studies",
+      "name": "日本研究",
+      "description": "日本文學與書誌學的書目資料庫與數位館藏。"
+    },
+    {
+      "id": "classics",
+      "name": "古典學與古代世界",
+      "description": "希臘、拉丁文獻，以及古代地中海世界的文本、地名辭典與工具。"
+    },
+    {
+      "id": "libraries",
+      "name": "圖書館與檔案",
+      "description": "綜合性典藏、期刊平台與檔案館藏。"
+    }
+  ],
+  "items": [
+    {
+      "id": "ctext",
+      "name": "中國哲學書電子化計劃",
+      "url": "https://ctext.org",
+      "description": "收錄大量前現代中文文獻的開放取用資料庫，提供可檢索的版本、詞頻索引與字典。",
+      "category": "chinese-studies",
+      "tags": ["全文", "工具書"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "wikisource-zh",
+      "name": "維基文庫",
+      "url": "https://zh.wikisource.org",
+      "description": "以公眾協作方式整理公有領域中文文獻的圖書館，便於查找古籍轉錄本。",
+      "category": "chinese-studies",
+      "tags": ["全文", "原始文獻"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "kotenseki",
+      "name": "古典籍綜合資料庫",
+      "url": "https://kotenseki.nijl.ac.jp/",
+      "description": "日本國文學研究資料館維護的日本古籍聯合目錄，收錄日本各藏書機構所藏古典籍。",
+      "category": "japanese-studies",
+      "tags": ["目錄", "善本"],
+      "language": "ja",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "nijl",
+      "name": "日本國文學研究資料館",
+      "url": "https://www.nijl.ac.jp/en/",
+      "description": "以日本文學與書誌學為核心的研究機構與數位館藏，提供多種書目資料庫。",
+      "category": "japanese-studies",
+      "tags": ["圖書館", "資料庫"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    },
+    {
+      "id": "persee",
+      "name": "Persée",
+      "url": "https://www.persee.fr",
+      "description": "法國人文與社會科學學術期刊過刊的開放取用平台。",
+      "category": "libraries",
+      "tags": ["期刊", "開放取用"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "perseus",
+      "name": "Perseus Digital Library",
+      "url": "https://www.perseus.tufts.edu/hopper/",
+      "description": "古希臘與拉丁文獻的數位圖書館，附詞形分析工具、譯文與注釋。",
+      "category": "classics",
+      "tags": ["全文", "古典學"],
+      "language": "en",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "pleiades",
+      "name": "Pleiades",
+      "url": "https://pleiades.stoa.org/",
+      "description": "由社群共建的古代地名辭典，為歷史地理研究提供穩定的識別碼。",
+      "category": "classics",
+      "tags": ["地名辭典", "鏈接資料"],
+      "language": "en",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    },
+    {
+      "id": "jstor",
+      "name": "JSTOR",
+      "url": "https://www.jstor.org",
+      "description": "收錄期刊、圖書與原始文獻的數位圖書館；全文一般須經機構授權使用。",
+      "category": "libraries",
+      "tags": ["期刊", "訂閱"],
+      "language": "en",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    },
+    {
+      "id": "archive-org",
+      "name": "Internet Archive",
+      "url": "https://archive.org",
+      "description": "非營利數位圖書館，收錄數位化圖書、期刊、音頻與網頁存檔。",
+      "category": "libraries",
+      "tags": ["圖書館", "數位化圖書"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    }
+  ]
+}

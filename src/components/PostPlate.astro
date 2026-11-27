@@ -1,0 +1,29 @@
+---
+import type { Lang, Post } from '../lib/types';
+import { LANG_LABEL, LANG_SHORT } from '../lib/types';
+import { formatDate, postUrl, readingMinutes } from '../lib/url';
+import { t } from '../lib/i18n';
+import { getSettings } from '../lib/content';
+
+interface Props {
+  post: Post;
+  lang: Lang;
+}
+
+const { post, lang } = Astro.props;
+const settings = getSettings();
+const cover = post.featuredImage || settings.defaultCover;
+---
+
+<a class="post-plate" href={postUrl(post)}>
+  <div class="post-plate-media">
+    <img src={cover} alt="" width="1200" height="800" loading="lazy" decoding="async" />
+  </div>
+  <div class="post-plate-meta">
+    <span>{formatDate(post.publishedAt, lang, { month: 'short' })}</span>
+    <span class="lang-badge" title={LANG_LABEL[post.language]}>{LANG_SHORT[post.language]}</span>
+    <span>{readingMinutes(post.body)} {t(lang, 'blog.minRead')}</span>
+  </div>
+  <h3 class="post-plate-title">{post.title}</h3>
+  <p class="post-plate-excerpt">{post.excerpt}</p>
+</a>

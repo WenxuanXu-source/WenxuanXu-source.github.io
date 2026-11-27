@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+import '../styles/prose.css';
+import '../styles/admin.css';
+import 'katex/dist/katex.min.css';
+import { getSettings } from '../lib/content';
+
+const settings = getSettings();
+const isProd = import.meta.env.PROD;
+const apiBase = import.meta.env.PUBLIC_GITHUB_API_BASE || 'https://api.github.com';
+let apiOrigin = 'https://api.github.com';
+try { apiOrigin = new URL(apiBase).origin; } catch { /* keep default */ }
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${apiOrigin}`,
+  "frame-src 'self' https://www.wenxuanxu.uk",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+---
+
+<!doctype html>
+<html lang="en" data-theme={settings.defaultTheme} data-default-theme={settings.defaultTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Administration — {settings.title}</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+    {isProd && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    <script is:inline src="/scripts/theme-init.js"></script>
+  </head>
+  <body class="admin-body">
+    <slot />
+  </body>
+</html>

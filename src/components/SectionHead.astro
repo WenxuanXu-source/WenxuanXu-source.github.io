@@ -1,0 +1,24 @@
+---
+interface Props {
+  index: string;
+  title: string;
+  note?: string;
+  href?: string;
+  moreLabel?: string;
+}
+
+const { index, title, note, href, moreLabel } = Astro.props;
+---
+
+<div class="section-head">
+  <div>
+    <div class="section-label">
+      <span class="section-index">{index}</span>
+      <h2 class="section-title">{title}</h2>
+    </div>
+    {note && <p class="section-note">{note}</p>}
+  </div>
+  {href && moreLabel && (
+    <a class="section-more" href={href}>{moreLabel}</a>
+  )}
+</div>

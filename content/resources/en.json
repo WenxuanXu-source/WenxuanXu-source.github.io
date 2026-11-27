@@ -1,0 +1,145 @@
+{
+  "title": "Online Resources",
+  "intro": "Databases, digital editions, libraries, and tools for research in the humanities. Each entry is chosen for durable usefulness rather than novelty.",
+  "categories": [
+    {
+      "id": "chinese-studies",
+      "name": "Chinese Studies",
+      "description": "Full-text libraries, catalogues, and reference works for pre-modern and modern Chinese materials."
+    },
+    {
+      "id": "japanese-studies",
+      "name": "Japanese Studies",
+      "description": "Bibliographic databases and digital collections for Japanese literature and book history."
+    },
+    {
+      "id": "classics",
+      "name": "Classics & Ancient World",
+      "description": "Texts, gazetteers, and tools for Greek, Latin, and the wider ancient Mediterranean."
+    },
+    {
+      "id": "libraries",
+      "name": "Libraries & Archives",
+      "description": "General repositories, journal platforms, and archival collections."
+    }
+  ],
+  "items": [
+    {
+      "id": "ctext",
+      "name": "Chinese Text Project",
+      "url": "https://ctext.org",
+      "description": "An open-access library of pre-modern Chinese texts with searchable editions, concordances, and a dictionary.",
+      "category": "chinese-studies",
+      "tags": ["Full text", "Reference"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "wikisource-zh",
+      "name": "Chinese Wikisource (維基文庫)",
+      "url": "https://zh.wikisource.org",
+      "description": "A collaborative library of public-domain Chinese texts, useful for locating transcriptions of classical works.",
+      "category": "chinese-studies",
+      "tags": ["Full text", "Primary sources"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "kotenseki",
+      "name": "Kotenseki Sōgō Database",
+      "url": "https://kotenseki.nijl.ac.jp/",
+      "description": "A union catalogue of pre-modern Japanese books held in Japanese libraries, maintained by the National Institute of Japanese Literature.",
+      "category": "japanese-studies",
+      "tags": ["Catalogues", "Rare books"],
+      "language": "ja",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "nijl",
+      "name": "National Institute of Japanese Literature",
+      "url": "https://www.nijl.ac.jp/en/",
+      "description": "Research institute and digital collections for Japanese literature and book history, including bibliographic databases.",
+      "category": "japanese-studies",
+      "tags": ["Libraries", "Databases"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    },
+    {
+      "id": "persee",
+      "name": "Persée",
+      "url": "https://www.persee.fr",
+      "description": "Open access to back issues of French academic journals in the humanities and social sciences.",
+      "category": "libraries",
+      "tags": ["Journals", "Open access"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "perseus",
+      "name": "Perseus Digital Library",
+      "url": "https://www.perseus.tufts.edu/hopper/",
+      "description": "Classical Greek and Latin texts with morphological tools, translations, and commentary.",
+      "category": "classics",
+      "tags": ["Full text", "Classics"],
+      "language": "en",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": true
+    },
+    {
+      "id": "pleiades",
+      "name": "Pleiades",
+      "url": "https://pleiades.stoa.org/",
+      "description": "A community-built gazetteer of ancient places, with stable identifiers for linking historical geography.",
+      "category": "classics",
+      "tags": ["Gazetteer", "Linked data"],
+      "language": "en",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    },
+    {
+      "id": "jstor",
+      "name": "JSTOR",
+      "url": "https://www.jstor.org",
+      "description": "A digital library of journals, books, and primary sources; full texts are generally available through institutional access.",
+      "category": "libraries",
+      "tags": ["Journals", "Subscription"],
+      "language": "en",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    },
+    {
+      "id": "archive-org",
+      "name": "Internet Archive",
+      "url": "https://archive.org",
+      "description": "A non-profit library of digitised books, periodicals, audio, and web archives.",
+      "category": "libraries",
+      "tags": ["Libraries", "Digitised books"],
+      "language": "multi",
+      "image": "",
+      "notes": "",
+      "addedAt": "2026-11-28",
+      "featured": false
+    }
+  ]
+}

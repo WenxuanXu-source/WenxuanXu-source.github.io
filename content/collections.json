@@ -1,0 +1,14 @@
+[
+  {
+    "id": "reading-notes",
+    "title": "Reading Notes",
+    "description": "Notes written alongside reading, from single passages to whole books.",
+    "order": []
+  },
+  {
+    "id": "research-notes",
+    "title": "Research Notes",
+    "description": "Working notes on method, sources, and the digital humanities.",
+    "order": []
+  }
+]

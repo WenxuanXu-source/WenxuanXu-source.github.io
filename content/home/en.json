@@ -1,0 +1,42 @@
+{
+  "hero": {
+    "kicker": "Essays · Reading Notes · Digital Humanities",
+    "headline": "Wenxuan Xu",
+    "intro": "Essays, reading notes, and a shelf of research resources in the Chinese humanities.",
+    "photo": "/images/portrait-placeholder.svg",
+    "photoAlt": "Monogram placeholder for a personal portrait"
+  },
+  "about": {
+    "title": "About",
+    "body": "This section is a placeholder. Replace it with your own introduction in the administration interface.\n\nYou may use **bold**, *italic*, [links](https://example.com), lists, quotations and images here. The text is written in Markdown and rendered with the same typography as the essays."
+  },
+  "interests": {
+    "title": "Research Interests",
+    "items": [
+      "Chinese classical literature",
+      "Historiography",
+      "Digital humanities"
+    ]
+  },
+  "featuredPosts": [
+    "on-reading-slowly",
+    "du-shu-zha-ji",
+    "shohon-noto"
+  ],
+  "featuredCollections": [
+    "reading-notes",
+    "research-notes"
+  ],
+  "featuredResources": [
+    "ctext",
+    "kotenseki",
+    "perseus"
+  ],
+  "sections": [
+    "about",
+    "interests",
+    "latest",
+    "collections",
+    "resources"
+  ]
+}

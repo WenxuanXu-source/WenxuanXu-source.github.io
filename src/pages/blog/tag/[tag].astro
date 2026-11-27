@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostRow from '../../../components/PostRow.astro';
+import { getPublicPosts, getTagSummaries } from '../../../lib/content';
+import { absoluteUrl, blogIndexPath, tagUrl } from '../../../lib/url';
+import { t } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return getTagSummaries().map((tag) => ({
+    params: { tag: tag.slug },
+    props: { tag },
+  }));
+}
+
+const { tag } = Astro.props;
+const posts = getPublicPosts().filter((post) => post.tags.includes(tag.name));
+const path = tagUrl(tag.slug);
+const title = `${t('en', 'blog.tagTitle')}: ${tag.name}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  url: absoluteUrl(path),
+  inLanguage: 'en',
+};
+---
+
+<BaseLayout
+  lang="en"
+  title={tag.name}
+  seoTitle={`${tag.name} — ${t('en', 'blog.tagTitle')}`}
+  description={`${tag.count} essays tagged ${tag.name}.`}
+  path={path}
+  active="blog"
+  jsonLd={jsonLd}
+>
+  <header class="page-head container">
+    <p class="page-kicker">
+      <a href={blogIndexPath('en')}>{t('en', 'nav.blog')}</a> / {t('en', 'blog.tagTitle')}
+    </p>
+    <h1 class="page-title">#{tag.name}</h1>
+    <p class="page-intro">{tag.count} {t('en', 'blog.count')}</p>
+    <div class="cv-actions">
+      <a class="btn btn-ghost" href={blogIndexPath('en')}>← {t('en', 'blog.back')}</a>
+    </div>
+  </header>
+
+  <div class="container">
+    {posts.length === 0
+      ? <p class="empty-state">{t('en', 'blog.noPosts')}</p>
+      : (
+        <ul class="post-list">
+          {posts.map((post) => <PostRow post={post} lang="en" />)}
+        </ul>
+      )}
+  </div>
+</BaseLayout>

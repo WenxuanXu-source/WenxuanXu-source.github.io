@@ -1,0 +1,200 @@
+---
+import '../styles/global.css';
+import '../styles/prose.css';
+import '../styles/pages.css';
+import 'katex/dist/katex.min.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import { getSettings } from '../lib/content';
+import { LANGS, LANG_HTML, type Lang } from '../lib/types';
+import { absoluteUrl } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  seoTitle?: string;
+  description?: string;
+  path: string;
+  alternates?: Partial<Record<Lang, string>>;
+  image?: string;
+  type?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  homeRedirect?: boolean;
+  active?: 'home' | 'cv' | 'blog' | 'resources';
+  bodyClass?: string;
+  currentPath?: string;
+  langTargets?: Partial<Record<Lang, string>>;
+}
+
+const {
+  lang,
+  title,
+  seoTitle,
+  description,
+  path,
+  alternates,
+  image,
+  type = 'website',
+  noindex = false,
+  jsonLd,
+  homeRedirect = false,
+  active: activeProp,
+  bodyClass,
+  currentPath = path,
+  langTargets,
+} = Astro.props;
+
+const settings = getSettings();
+const siteTitle = settings.titles?.[lang] || settings.title;
+const canonical = absoluteUrl(path);
+const pageTitle = seoTitle || `${title} — ${siteTitle}`;
+const pageDescription = description || settings.descriptions[lang];
+const sourceImage = image || settings.defaultCover;
+const socialImage = absoluteUrl(sourceImage.toLowerCase().endsWith('.svg') ? '/images/og-default.png' : sourceImage);
+const relPath = path.replace(/^\/(zh|ja)(?=\/|$)/, '') || '/';
+
+const active = activeProp
+  ?? (relPath.startsWith('/cv') ? 'cv'
+    : relPath.startsWith('/blog') ? 'blog'
+      : relPath.startsWith('/resources') ? 'resources'
+        : 'home');
+
+const ogLocale: Record<Lang, string> = { en: 'en_GB', zh: 'zh_TW', ja: 'ja_JP' };
+const htmlLang = LANG_HTML[lang];
+const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang={htmlLang} data-theme={settings.defaultTheme} data-default-theme={settings.defaultTheme} data-page-lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5efe2" media="(prefers-color-scheme: light)" />
+
+    <meta property="og:site_name" content={siteTitle} />
+    <meta property="og:type" content={type === 'profile' ? 'profile' : type} />
+    <meta property="og:title" content={seoTitle || title} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={seoTitle || title} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {LANGS.filter((item) => item !== lang).map((item) => (
+      <meta property="og:locale:alternate" content={ogLocale[item]} />
+    ))}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seoTitle || title} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={seoTitle || title} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${settings.titles?.en || settings.title} — RSS`} href="/rss.xml" />
+
+    {alternates && LANGS.map((item) => (
+      alternates[item] && (
+        <link
+          rel="alternate"
+          hreflang={item === 'zh' ? 'zh-Hant' : item}
+          href={absoluteUrl(alternates[item] as string)}
+        />
+      )
+    ))}
+    {alternates && <link rel="alternate" hreflang="x-default" href={absoluteUrl(alternates.en || path)} />}
+
+    {jsonLdBlocks.map((block) => (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(block)}></script>
+    ))}
+
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('wxb-theme');
+          var fallback = document.documentElement.getAttribute('data-default-theme') || 'dark';
+          document.documentElement.setAttribute(
+            'data-theme',
+            stored === 'light' || stored === 'dark' ? stored : fallback
+          );
+        } catch (error) {}
+      })();
+    </script>
+
+    {homeRedirect && (
+      <script is:inline define:vars={{ lang }}>
+        (function () {
+          try {
+            var pref = localStorage.getItem('wxb-lang');
+            if (
+              (pref === 'en' || pref === 'zh' || pref === 'ja') &&
+              pref !== lang &&
+              location.search.indexOf('nolang=1') === -1
+            ) {
+              var target = pref === 'en' ? '/' : '/' + pref + '/';
+              if (location.pathname !== target) location.replace(target);
+            }
+          } catch (error) {}
+        })();
+      </script>
+    )}
+
+    {settings.analytics.cloudflareToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: settings.analytics.cloudflareToken })}
+      ></script>
+    )}
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">{t(lang, 'site.skip')}</a>
+    <Header lang={lang} active={active} currentPath={currentPath} settings={settings} langTargets={langTargets} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} settings={settings} />
+    <SearchDialog lang={lang} />
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+        toggle?.addEventListener('click', () => {
+          const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('wxb-theme', next);
+          } catch {
+            /* Storage may be unavailable; the theme still applies for this page. */
+          }
+        });
+
+        document.addEventListener('click', (event) => {
+          const target = event.target as Element | null;
+          const langLink = target?.closest<HTMLAnchorElement>('[data-lang-link]');
+          if (langLink) {
+            try {
+              localStorage.setItem('wxb-lang', langLink.dataset.langLink || 'en');
+            } catch {
+              /* Storage may be unavailable. */
+            }
+          }
+          document.querySelectorAll<HTMLDetailsElement>('details.lang-switch[open]').forEach((details) => {
+            if (!details.contains(target)) details.removeAttribute('open');
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

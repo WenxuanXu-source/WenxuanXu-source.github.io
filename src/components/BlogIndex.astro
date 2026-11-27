@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostRow from '../components/PostRow.astro';
+import { getArchives, getPublicPosts, getSettings } from '../lib/content';
+import { LANG_LABEL, LANGS, type Lang } from '../lib/types';
+import { absoluteUrl, blogArchivePath, blogIndexPath } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const settings = getSettings();
+const posts = getPublicPosts();
+const archives = getArchives(posts);
+const path = blogIndexPath(lang);
+const alternates = { en: '/blog/', zh: '/zh/blog/', ja: '/ja/blog/' } as const;
+const counts: Record<string, number> = {
+  all: posts.length,
+  en: posts.filter((post) => post.language === 'en').length,
+  zh: posts.filter((post) => post.language === 'zh').length,
+  ja: posts.filter((post) => post.language === 'ja').length,
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: `${settings.titles?.[lang] || settings.title} — ${t(lang, 'blog.title')}`,
+  url: absoluteUrl(path),
+  inLanguage: lang === 'zh' ? 'zh-Hant' : lang,
+  description: t(lang, 'blog.intro'),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(lang, 'blog.title')}
+  description={t(lang, 'blog.intro')}
+  path={path}
+  alternates={alternates}
+  active="blog"
+  jsonLd={jsonLd}
+>
+  <header class="page-head container">
+    <p class="page-kicker">{t(lang, 'nav.blog')}</p>
+    <h1 class="page-title">{t(lang, 'blog.title')}</h1>
+    <p class="page-intro">{t(lang, 'blog.intro')}</p>
+  </header>
+
+  <div class="container" data-blog-app>
+    <div class="blog-toolbar">
+      <div class="group" role="group" aria-label={t(lang, 'blog.filterLanguage')}>
+        <span class="filter-label">{t(lang, 'blog.filterLanguage')}</span>
+        <button class="chip is-active" type="button" data-lang-filter="all" aria-pressed="true">
+          {t(lang, 'blog.all')} <span data-filter-count="all">{counts.all}</span>
+        </button>
+        {LANGS.map((item) => (
+          <button class="chip" type="button" data-lang-filter={item} aria-pressed="false">
+            {LANG_LABEL[item]} <span data-filter-count={item}>{counts[item]}</span>
+          </button>
+        ))}
+      </div>
+      <a class="section-more" href={blogArchivePath(lang)}>{t(lang, 'blog.archives')} →</a>
+    </div>
+
+    {archives.length === 0 && <p class="empty-state">{t(lang, 'blog.noPosts')}</p>}
+
+    {archives.map((year) => (
+      <section class="year-block" data-year-block>
+        <div class="year-heading">
+          <h2>{year.year}</h2>
+          <span class="year-count" data-year-count data-suffix={t(lang, 'blog.count')}>{year.count} {t(lang, 'blog.count')}</span>
+        </div>
+        <ul class="post-list">
+          {year.months.flatMap((month) => month.posts).map((post) => (
+            <PostRow post={post} lang={lang} />
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-blog-app]').forEach((app) => {
+    const items = Array.from(app.querySelectorAll<HTMLElement>('[data-post-lang]'));
+    const blocks = Array.from(app.querySelectorAll<HTMLElement>('[data-year-block]'));
+    const buttons = Array.from(app.querySelectorAll<HTMLButtonElement>('[data-lang-filter]'));
+    let filter = 'all';
+
+    function apply() {
+      for (const item of items) {
+        item.hidden = filter !== 'all' && item.dataset.postLang !== filter;
+      }
+      for (const block of blocks) {
+        const visible = Array.from(block.querySelectorAll<HTMLElement>('[data-post-lang]')).filter((item) => !item.hidden).length;
+        block.hidden = visible === 0;
+        const count = block.querySelector<HTMLElement>('[data-year-count]');
+        if (count) count.textContent = `${visible} ${count.dataset.suffix || ''}`.trim();
+      }
+    }
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        filter = button.dataset.langFilter || 'all';
+        for (const item of buttons) {
+          const active = item === button;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-pressed', String(active));
+        }
+        apply();
+      });
+    }
+  });
+</script>

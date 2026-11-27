@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getResources } from '../lib/content';
+import { LANG_SHORT, type Lang } from '../lib/types';
+import { absoluteUrl, formatDate, sectionUrl } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const resources = getResources(lang);
+const path = sectionUrl(lang, 'resources');
+const alternates = { en: '/resources/', zh: '/zh/resources/', ja: '/ja/resources/' } as const;
+const total = resources.items.length;
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: resources.title,
+  description: resources.intro,
+  url: absoluteUrl(path),
+  inLanguage: lang === 'zh' ? 'zh-Hant' : lang,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: total,
+    itemListElement: resources.items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      url: item.url,
+    })),
+  },
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={resources.title}
+  description={resources.intro}
+  path={path}
+  alternates={alternates}
+  active="resources"
+  jsonLd={jsonLd}
+>
+  <header class="page-head container">
+    <p class="page-kicker">{t(lang, 'nav.resources')}</p>
+    <h1 class="page-title">{resources.title}</h1>
+    <p class="page-intro">{resources.intro}</p>
+  </header>
+
+  <div class="container" data-resource-app>
+    <div class="resources-toolbar">
+      <label class="resource-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <input type="search" placeholder={t(lang, 'resources.search')} aria-label={t(lang, 'resources.search')} data-resource-search />
+      </label>
+      <span class="resources-count" data-resource-count>{total} {t(lang, 'resources.count')}</span>
+    </div>
+
+    <div class="filter-bar" role="group" aria-label={t(lang, 'resources.categories')}>
+      <span class="filter-label">{t(lang, 'resources.categories')}</span>
+      <button class="chip is-active" type="button" data-category-filter="all" aria-pressed="true">{t(lang, 'resources.all')}</button>
+      {resources.categories.map((category) => (
+        <button class="chip" type="button" data-category-filter={category.id} aria-pressed="false">{category.name}</button>
+      ))}
+    </div>
+
+    <div data-resource-sections>
+      {resources.categories.map((category) => {
+        const items = resources.items.filter((item) => item.category === category.id);
+        if (!items.length) return null;
+        return (
+          <section class="resource-section" data-resource-section data-category={category.id}>
+            <div class="resource-section-head">
+              <h2>{category.name}</h2>
+              {category.description && <p>{category.description}</p>}
+            </div>
+            <div class="resource-list">
+              {items.map((item) => (
+                <article
+                  class="resource-entry"
+                  id={`res-${item.id}`}
+                  data-resource-entry
+                  data-category={category.id}
+                  data-search={`${item.name} ${item.description} ${item.tags.join(' ')} ${item.notes} ${category.name}`.toLowerCase()}
+                >
+                  <div class="resource-entry-head">
+                    <h3>
+                      <a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}</a>
+                    </h3>
+                    <span class="external">{hostOf(item.url)}</span>
+                  </div>
+                  <p>{item.description}</p>
+                  {item.notes && <p class="note">{item.notes}</p>}
+                  <div class="foot">
+                    {item.featured && <span class="featured-mark">◆ {t(lang, 'resources.featured')}</span>}
+                    <span class="lang-badge">{item.language === 'multi' ? 'MULTI' : LANG_SHORT[item.language]}</span>
+                    {item.tags.map((tag) => <span class="tag-text">#{tag}</span>)}
+                    <span class="tag-text">{t(lang, 'resources.added')} {formatDate(item.addedAt, lang, { month: 'short' })}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    <p class="empty-state" data-resource-empty hidden>{t(lang, 'resources.empty')}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-resource-app]').forEach((app) => {
+    const input = app.querySelector<HTMLInputElement>('[data-resource-search]');
+    const count = app.querySelector<HTMLElement>('[data-resource-count]');
+    const empty = app.querySelector<HTMLElement>('[data-resource-empty]');
+    const entries = Array.from(app.querySelectorAll<HTMLElement>('[data-resource-entry]'));
+    const sections = Array.from(app.querySelectorAll<HTMLElement>('[data-resource-section]'));
+    const total = entries.length;
+    let activeCategory = 'all';
+
+    const countSuffix = count ? count.textContent?.replace(/^\d+\s*/, '') || '' : '';
+
+    const normalize = (value: string) => value.normalize('NFKC').toLowerCase();
+
+    function apply() {
+      const query = normalize(input?.value.trim() || '');
+      let visible = 0;
+      for (const entry of entries) {
+        const inCategory = activeCategory === 'all' || entry.dataset.category === activeCategory;
+        const inQuery = !query || normalize(entry.dataset.search || '').includes(query);
+        const show = inCategory && inQuery;
+        entry.hidden = !show;
+        if (show) visible += 1;
+      }
+      for (const section of sections) {
+        const hasVisible = Array.from(section.querySelectorAll<HTMLElement>('[data-resource-entry]')).some((entry) => !entry.hidden);
+        section.hidden = !hasVisible;
+      }
+      if (count) count.textContent = `${visible} / ${total} ${countSuffix}`.trim();
+      if (empty) empty.hidden = visible !== 0;
+    }
+
+    input?.addEventListener('input', apply);
+
+    app.querySelectorAll<HTMLButtonElement>('[data-category-filter]').forEach((button) => {
+      button.addEventListener('click', () => {
+        activeCategory = button.dataset.categoryFilter || 'all';
+        app.querySelectorAll<HTMLButtonElement>('[data-category-filter]').forEach((item) => {
+          const active = item === button;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-pressed', String(active));
+        });
+        apply();
+      });
+    });
+  });
+</script>

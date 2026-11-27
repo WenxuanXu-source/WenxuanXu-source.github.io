@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getArchives } from '../lib/content';
+import { LANG_SHORT, type Lang } from '../lib/types';
+import { blogArchivePath, blogIndexPath, formatMonth, postUrl, readingMinutes } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const archives = getArchives();
+const path = blogArchivePath(lang);
+const alternates = { en: '/blog/archive/', zh: '/zh/blog/archive/', ja: '/ja/blog/archive/' } as const;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: t(lang, 'blog.archivesTitle'),
+  url: path,
+  inLanguage: lang === 'zh' ? 'zh-Hant' : lang,
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(lang, 'blog.archivesTitle')}
+  description={t(lang, 'blog.archiveIntro')}
+  path={path}
+  alternates={alternates}
+  active="blog"
+  jsonLd={jsonLd}
+>
+  <header class="page-head container">
+    <p class="page-kicker">{t(lang, 'nav.blog')}</p>
+    <h1 class="page-title">{t(lang, 'blog.archivesTitle')}</h1>
+    <p class="page-intro">{t(lang, 'blog.archiveIntro')}</p>
+  </header>
+
+  <div class="container">
+    <div class="archive-toolbar">
+      <a class="chip" href={blogIndexPath(lang)}>← {t(lang, 'blog.back')}</a>
+      {archives.map((year) => (
+        <a class="chip" href={`#y-${year.year}`}>{year.year}</a>
+      ))}
+    </div>
+
+    {archives.length === 0 && <p class="empty-state">{t(lang, 'blog.noPosts')}</p>}
+
+    {archives.map((year) => (
+      <section class="archive-year" id={`y-${year.year}`}>
+        <h2>{year.year}</h2>
+        {year.months.map((month) => (
+          <div class="archive-month">
+            <h3>{formatMonth(`${year.year}-${month.month}-01`, lang)}</h3>
+            <ul>
+              {month.posts.map((post) => (
+                <li>
+                  <a href={postUrl(post)}>{post.title}</a>
+                  <span class="meta">{LANG_SHORT[post.language]} · {readingMinutes(post.body)} {t(lang, 'blog.minRead')}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    ))}
+  </div>
+</BaseLayout>

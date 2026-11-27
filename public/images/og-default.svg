@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101016"/>
+      <stop offset="0.6" stop-color="#0a0a0c"/>
+      <stop offset="1" stop-color="#171021"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.78" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#9a6bff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#9a6bff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0V42" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    </pattern>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9c46a" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#e9c46a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#halo)"/>
+  <g fill="none" stroke="#9a6bff" stroke-opacity="0.2">
+    <circle cx="980" cy="220" r="220"/>
+    <circle cx="980" cy="220" r="300"/>
+  </g>
+  <g fill="none" stroke="#9a6bff" stroke-width="1.5" stroke-opacity="0.8">
+    <path d="M72 72h64M72 72v64"/>
+    <path d="M1128 558h-64M1128 558v-64"/>
+  </g>
+  <text x="72" y="188" font-family="Palatino, Georgia, serif" font-size="22" letter-spacing="8" fill="#a78bfa">WENXUAN XU</text>
+  <text x="72" y="292" font-family="Palatino, Georgia, serif" font-size="56" fill="#f2efe9">Essays &amp; Reading Notes</text>
+  <text x="72" y="352" font-family="Songti TC, Noto Serif TC, serif" font-size="30" letter-spacing="5" fill="#a8a4b0">文章 · 読書ノート</text>
+  <line x1="72" y1="402" x2="640" y2="402" stroke="url(#rule)" stroke-width="1.5"/>
+  <text x="72" y="448" font-family="Palatino, Georgia, serif" font-size="17" letter-spacing="3.5" fill="#8e8a98">CHINESE HUMANITIES · DIGITAL RESEARCH</text>
+  <text x="72" y="558" font-family="Palatino, Georgia, serif" font-size="16" letter-spacing="4" fill="#6b6875">WENXUANXU.UK</text>
+</svg>

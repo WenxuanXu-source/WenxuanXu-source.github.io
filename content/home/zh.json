@@ -1,0 +1,42 @@
+{
+  "hero": {
+    "kicker": "文章 · 閱讀札記 · 數位人文",
+    "headline": "徐文軒",
+    "intro": "中國人文學領域的文章、閱讀札記，以及一份研究資源書目。",
+    "photo": "/images/portrait-placeholder.svg",
+    "photoAlt": "個人肖像的字母圖形預留位置"
+  },
+  "about": {
+    "title": "自述",
+    "body": "此欄目前為預留文字。請於管理介面替換為您自己的介紹。\n\n此處可使用**粗體**、*斜體*、[連結](https://example.com)、清單、引文與圖像。文字以 Markdown 撰寫，並與文章採用相同的排版。"
+  },
+  "interests": {
+    "title": "研究興趣",
+    "items": [
+      "中國古典文學",
+      "史學史",
+      "數位人文"
+    ]
+  },
+  "featuredPosts": [
+    "du-shu-zha-ji",
+    "on-reading-slowly",
+    "shohon-noto"
+  ],
+  "featuredCollections": [
+    "reading-notes",
+    "research-notes"
+  ],
+  "featuredResources": [
+    "ctext",
+    "wikisource-zh",
+    "persee"
+  ],
+  "sections": [
+    "about",
+    "interests",
+    "latest",
+    "collections",
+    "resources"
+  ]
+}

@@ -1,0 +1,114 @@
+---
+import { LANGS, LANG_LABEL, type Lang } from '../lib/types';
+import { blogArchivePath, blogIndexPath, sectionUrl } from '../lib/url';
+import { t } from '../lib/i18n';
+import type { SiteSettings } from '../lib/types';
+
+interface Props {
+  lang: Lang;
+  active: 'home' | 'cv' | 'blog' | 'resources';
+  currentPath: string;
+  settings: SiteSettings;
+  langTargets?: Partial<Record<Lang, string>>;
+}
+
+const { lang, active, currentPath, settings, langTargets } = Astro.props;
+
+const navItems = [
+  { key: 'home' as const, label: t(lang, 'nav.home'), href: sectionUrl(lang, '') },
+  { key: 'cv' as const, label: t(lang, 'nav.cv'), href: sectionUrl(lang, 'cv') },
+  { key: 'blog' as const, label: t(lang, 'nav.blog'), href: blogIndexPath(lang) },
+  { key: 'resources' as const, label: t(lang, 'nav.resources'), href: sectionUrl(lang, 'resources') },
+];
+
+const localizedSection = active === 'home' ? '' : active === 'cv' || active === 'resources' ? active : null;
+const blogIndex = /^\/(zh|ja)?\/?blog\/$/.test(currentPath) || currentPath === '/blog/';
+const blogArchive = /^\/(zh|ja)?\/?blog\/archive\/$/.test(currentPath) || currentPath === '/blog/archive/';
+const shortCode: Record<Lang, string> = { en: 'EN', zh: '繁', ja: '日' };
+const displayName = settings.displayNames?.[lang] || settings.displayName;
+
+function langHref(target: Lang): string {
+  if (langTargets?.[target]) return langTargets[target] as string;
+  if (localizedSection !== null) return sectionUrl(target, localizedSection as '' | 'cv' | 'resources');
+  if (blogIndex) return blogIndexPath(target);
+  if (blogArchive) return blogArchivePath(target);
+  return currentPath;
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={sectionUrl(lang, '')} aria-label={settings.titles?.[lang] || settings.title}>
+      <span class="brand-name">{displayName}</span>
+      <span class="brand-sub">WenxuanXu.uk</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary">
+      <ul>
+        {navItems.map((item) => (
+          <li>
+            <a
+              class="nav-link"
+              href={item.href}
+              aria-current={active === item.key ? 'page' : undefined}
+            >{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-controls">
+      <button
+        class="control"
+        type="button"
+        data-search-open
+        aria-label={t(lang, 'controls.search')}
+        title={t(lang, 'controls.search')}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+      </button>
+
+      <button
+        class="control"
+        type="button"
+        data-theme-toggle
+        aria-label={t(lang, 'controls.theme')}
+        title={t(lang, 'controls.theme')}
+      >
+        <svg class="theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg>
+        <svg class="theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"></path></svg>
+      </button>
+
+      <details class="lang-switch">
+        <summary class="control" aria-label={t(lang, 'controls.language')} title={t(lang, 'controls.language')}>
+          <svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path></svg>
+          <span class="control-label">{shortCode[lang]}</span>
+        </summary>
+        <ul class="lang-menu">
+          {LANGS.map((item) => (
+            <li>
+              <a
+                href={langHref(item)}
+                data-lang-link={item}
+                aria-current={item === lang ? 'true' : undefined}
+                hreflang={item === 'zh' ? 'zh-Hant' : item}
+              >
+                {LANG_LABEL[item]}
+                <span class="code">{item.toUpperCase()}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <a
+        class="control"
+        href="/admin/"
+        aria-label={t(lang, 'controls.admin')}
+        title={t(lang, 'controls.admin')}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>
+      </a>
+    </div>
+  </div>
+</header>

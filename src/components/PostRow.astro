@@ -1,0 +1,28 @@
+---
+import type { Lang, Post } from '../lib/types';
+import { LANG_LABEL, LANG_SHORT } from '../lib/types';
+import { formatDate, postUrl, readingMinutes } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  post: Post;
+  lang: Lang;
+}
+
+const { post, lang } = Astro.props;
+---
+
+<li class="post-list-item" data-post-lang={post.language}>
+  <a class="post-row" href={postUrl(post)}>
+    <span class="post-row-date">{formatDate(post.publishedAt, lang, { month: 'short' })}</span>
+    <div>
+      <h3 class="post-row-title">{post.title}</h3>
+      {post.subtitle && <p class="post-row-sub">{post.subtitle}</p>}
+      <p class="post-row-excerpt">{post.excerpt}</p>
+    </div>
+    <div class="post-row-side">
+      <span class="lang-badge" title={LANG_LABEL[post.language]}>{LANG_SHORT[post.language]}</span>
+      <span class="read-time">{readingMinutes(post.body)} {t(lang, 'blog.minRead')}</span>
+    </div>
+  </a>
+</li>

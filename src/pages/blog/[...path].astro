@@ -1,0 +1,19 @@
+---
+import ArticlePage from '../../components/ArticlePage.astro';
+import { getPublishedPosts } from '../../lib/content';
+import { postDateParts } from '../../lib/url';
+
+export function getStaticPaths() {
+  return getPublishedPosts().map((post) => {
+    const { year, month } = postDateParts(post);
+    return {
+      params: { path: `${year}/${month}/${post.slug}` },
+      props: { post },
+    };
+  });
+}
+
+const { post } = Astro.props;
+---
+
+<ArticlePage post={post} />

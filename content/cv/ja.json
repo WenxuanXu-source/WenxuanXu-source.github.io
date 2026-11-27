@@ -1,0 +1,20 @@
+{
+  "title": "履歴書",
+  "intro": "本履歴書は準備中です。各欄の構成は自由に組み替えることができ、すべて管理画面から編集します。PDF 版は別途添付できます。",
+  "sections": [
+    {
+      "id": "profile",
+      "title": "プロフィール",
+      "body": "学術的なプロフィールがここに表示されます。管理画面から欄の追加・改名・削除・並べ替えができます。資料のご提供があるまで、学歴や職歴は掲載しません。"
+    },
+    {
+      "id": "contact",
+      "title": "連絡先",
+      "body": "- メール：[bunkenjo@gmail.com](mailto:bunkenjo@gmail.com)\n- GitHub：[WenxuanXu-source](https://github.com/WenxuanXu-source)"
+    }
+  ],
+  "pdf": {
+    "url": "",
+    "label": "履歴書（PDF）"
+  }
+}

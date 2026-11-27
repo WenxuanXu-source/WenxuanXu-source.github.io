@@ -1,0 +1,42 @@
+{
+  "hero": {
+    "kicker": "論考・読書ノート・デジタル人文学",
+    "headline": "徐文軒",
+    "intro": "中国人文諸学の論考と読書ノート、履歴書、そして研究のための資料棚を収める個人サイトです。",
+    "photo": "/images/portrait-placeholder.svg",
+    "photoAlt": "個人肖像の代わりに置かれたモノグラム"
+  },
+  "about": {
+    "title": "自己紹介",
+    "body": "この欄は仮の文章です。管理画面からご自身の紹介文に置き換えてください。\n\n**太字**、*斜体*、[リンク](https://example.com)、箇条書き、引用、画像を用いることができます。本文は Markdown で書き、論考と同じ組版で表示されます。"
+  },
+  "interests": {
+    "title": "研究関心",
+    "items": [
+      "中国古典文学",
+      "史学史",
+      "デジタル人文学"
+    ]
+  },
+  "featuredPosts": [
+    "shohon-noto",
+    "on-reading-slowly",
+    "du-shu-zha-ji"
+  ],
+  "featuredCollections": [
+    "reading-notes",
+    "research-notes"
+  ],
+  "featuredResources": [
+    "kotenseki",
+    "nijl",
+    "ctext"
+  ],
+  "sections": [
+    "about",
+    "interests",
+    "latest",
+    "collections",
+    "resources"
+  ]
+}

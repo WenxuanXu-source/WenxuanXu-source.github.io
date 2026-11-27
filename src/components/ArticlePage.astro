@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAdjacentPosts, getCollections, getRelatedPosts, getSettings } from '../lib/content';
+import { renderMarkdown } from '../lib/markdown';
+import { LANG_HTML, LANG_LABEL, LANG_SHORT, type Lang, type Post } from '../lib/types';
+import {
+  absoluteUrl, blogIndexPath, collectionUrl, formatDate, postUrl, readingMinutes, sectionUrl, slugify, tagUrl,
+} from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  post: Post;
+  chromeLang?: Lang;
+}
+
+const { post, chromeLang } = Astro.props;
+const lang = post.language;
+const ui = chromeLang && ['en', 'zh', 'ja'].includes(chromeLang) ? chromeLang : post.language;
+const settings = getSettings();
+const path = postUrl(post);
+
+function articleVariant(target: Lang): string {
+  if (target === post.language) return path;
+  return target === 'en' ? `/en${path}` : `/${target}${path}`;
+}
+
+const langTargets: Record<Lang, string> = {
+  en: articleVariant('en'),
+  zh: articleVariant('zh'),
+  ja: articleVariant('ja'),
+};
+const chromePath = articleVariant(ui);
+const cover = post.featuredImage || settings.defaultCover;
+const rendered = renderMarkdown(post.body);
+const toc = rendered.headings.filter((heading) => heading.level === 2 || heading.level === 3);
+const collections = getCollections().filter((collection) => post.collections.includes(collection.id));
+const related = getRelatedPosts(post);
+const adjacent = getAdjacentPosts(post);
+const minutes = readingMinutes(post.body);
+const updated = post.updatedAt && post.updatedAt !== post.publishedAt ? post.updatedAt : '';
+const isUnlisted = post.visibility === 'unlisted';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    ...(post.subtitle ? { alternativeHeadline: post.subtitle } : {}),
+    description: post.excerpt,
+    datePublished: post.publishedAt,
+    ...(updated ? { dateModified: updated } : {}),
+    inLanguage: lang === 'zh' ? 'zh-Hant' : lang,
+    url: absoluteUrl(path),
+    image: absoluteUrl(cover),
+    author: {
+      '@type': 'Person',
+      name: settings.displayNames?.[lang] || settings.displayName,
+      url: absoluteUrl(sectionUrl(ui, '')),
+    },
+    publisher: {
+      '@type': 'Person',
+      name: settings.displayNames?.[lang] || settings.displayName,
+    },
+    ...(post.tags.length ? { keywords: post.tags.join(', ') } : {}),
+    mainEntityOfPage: absoluteUrl(path),
+    isPartOf: {
+      '@type': 'Blog',
+      name: settings.titles?.[lang] || settings.title,
+      url: absoluteUrl(blogIndexPath(ui)),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t(ui, 'nav.home'), item: absoluteUrl(sectionUrl(ui, '')) },
+      { '@type': 'ListItem', position: 2, name: t(ui, 'nav.blog'), item: absoluteUrl(blogIndexPath(ui)) },
+      { '@type': 'ListItem', position: 3, name: post.title, item: absoluteUrl(path) },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  lang={ui}
+  currentPath={chromePath}
+  langTargets={langTargets}
+  title={post.title}
+  description={post.excerpt}
+  path={path}
+  image={cover}
+  type="article"
+  active="blog"
+  noindex={isUnlisted}
+  jsonLd={jsonLd}
+>
+  <header class="article-head container">
+    <p class="article-kicker">
+      {collections.length > 0
+        ? collections.map((collection, index) => (
+          <>
+            {index > 0 && <span class="sep">·</span>}
+            <a href={collectionUrl(collection.id)}>{collection.title}</a>
+          </>
+        ))
+        : <span>{t(ui, 'search.category.post')}</span>
+      }
+      <span class="sep">·</span>
+      <span class="lang-badge" title={LANG_LABEL[lang]}>{LANG_SHORT[lang]}</span>
+      {isUnlisted && <span class="lang-badge">{t(ui, 'blog.unlisted')}</span>}
+    </p>
+
+    <h1 class="article-title" lang={LANG_HTML[lang]}>{post.title}</h1>
+    {post.subtitle && <p class="article-subtitle" lang={LANG_HTML[lang]}>{post.subtitle}</p>}
+
+    <div class="article-meta">
+      <span>{t(ui, 'blog.published')} {formatDate(post.publishedAt, ui)}</span>
+      {updated && (
+        <>
+          <span class="dot">·</span>
+          <span>{t(ui, 'blog.updated')} {formatDate(updated, ui)}</span>
+        </>
+      )}
+      <span class="dot">·</span>
+      <span>{minutes} {t(ui, 'blog.minRead')}</span>
+      <span class="dot">·</span>
+      <span>{LANG_LABEL[lang]}</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <figure class="article-cover">
+      <img src={cover} alt="" width="1600" height="1000" decoding="async" />
+    </figure>
+  </div>
+
+  <div class:list={['container', 'article-layout', toc.length === 0 && 'is-single']}>
+    <article class="article-body" lang={LANG_HTML[lang]}>
+      <div class="prose" set:html={rendered.html}></div>
+
+      {post.tags.length > 0 && (
+        <div class="article-end">
+          <p class="toc-title">{t(ui, 'blog.tags')}</p>
+          <div class="tag-row">
+            {post.tags.map((tag) => (
+              <a class="chip" href={tagUrl(slugify(tag))}>#{tag}</a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <nav class="article-nav" aria-label={t(ui, 'nav.blog')}>
+        {adjacent.newer ? (
+          <a href={postUrl(adjacent.newer)}>
+            <span class="label">← {t(ui, 'blog.prev')}</span>
+            <span class="title">{adjacent.newer.title}</span>
+          </a>
+        ) : <span class="placeholder"></span>}
+        {adjacent.older ? (
+          <a href={postUrl(adjacent.older)}>
+            <span class="label">{t(ui, 'blog.next')} →</span>
+            <span class="title">{adjacent.older.title}</span>
+          </a>
+        ) : <span class="placeholder"></span>}
+      </nav>
+
+      <a class="article-back" href={blogIndexPath(ui)}>← {t(ui, 'blog.back')}</a>
+    </article>
+
+    {toc.length > 0 && (
+      <aside class="article-aside" aria-label={t(ui, 'blog.toc')}>
+        <nav class="toc">
+          <p class="toc-title">{t(ui, 'blog.toc')}</p>
+          <ol>
+            {toc.map((heading) => (
+              <li class={`depth-${heading.level}`}>
+                <a href={`#${heading.id}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
+    )}
+  </div>
+
+  {related.length > 0 && (
+    <div class="container related">
+      <h2>{t(ui, 'blog.related')}</h2>
+      <div class="related-list">
+        {related.map((item) => (
+          <a class="related-item" href={postUrl(item)}>
+            <span class="title">{item.title}</span>
+            <span class="meta">{formatDate(item.publishedAt, ui, { month: 'short' })} · {LANG_SHORT[item.language]}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+</BaseLayout>

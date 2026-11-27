@@ -1,0 +1,211 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import PostPlate from '../components/PostPlate.astro';
+import { getCollectionSummaries, getFeaturedHome, getPublicPosts, getResources, getSettings } from '../lib/content';
+import { renderMarkdown, renderMarkdownInline } from '../lib/markdown';
+import type { HomeSection, Lang } from '../lib/types';
+import { absoluteUrl, blogIndexPath, collectionUrl, langPath, sectionUrl } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const settings = getSettings();
+const displayName = settings.displayNames?.[lang] || settings.displayName;
+const featured = getFeaturedHome(lang);
+const { home } = featured;
+const allResources = getResources(lang);
+
+const latestPosts = featured.posts.length ? featured.posts : getPublicPosts().slice(0, 3);
+const collections = featured.collections.length
+  ? featured.collections
+  : getCollectionSummaries().filter((item) => item.posts.length > 0).slice(0, 2);
+const resources = featured.resources.length
+  ? featured.resources
+  : allResources.items.filter((item) => item.featured).slice(0, 3);
+
+const heroIntro = renderMarkdownInline(home.hero.intro);
+const about = renderMarkdown(home.about.body);
+const path = langPath(lang, '/');
+const otherLangs = { en: '/', zh: '/zh/', ja: '/ja/' } as const;
+
+type SectionView = {
+  id: string;
+  title: string;
+  render: 'about' | 'interests' | 'latest' | 'collections' | 'resources';
+};
+
+const candidates: Array<SectionView | null> = [
+  { id: 'about', title: home.about.title, render: 'about' },
+  home.interests.items.length ? { id: 'interests', title: home.interests.title, render: 'interests' } : null,
+  latestPosts.length ? { id: 'latest', title: t(lang, 'home.latest'), render: 'latest' } : null,
+  collections.length ? { id: 'collections', title: t(lang, 'home.collections'), render: 'collections' } : null,
+  resources.length ? { id: 'resources', title: t(lang, 'home.resources'), render: 'resources' } : null,
+];
+
+const sections = candidates
+  .filter((item): item is SectionView => item !== null)
+  .sort((a, b) => {
+    const orderA = home.sections.indexOf(a.id as HomeSection);
+    const orderB = home.sections.indexOf(b.id as HomeSection);
+    return (orderA === -1 ? 99 : orderA) - (orderB === -1 ? 99 : orderB);
+  });
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: displayName,
+  alternateName: [settings.displayNames?.en || settings.displayName, settings.displayNames?.zh, settings.displayNames?.ja].filter(Boolean),
+  url: absoluteUrl(sectionUrl(lang, '')),
+  ...(settings.github ? { sameAs: [settings.github] } : {}),
+  ...(settings.email ? { email: `mailto:${settings.email}` } : {}),
+};
+
+const siteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: settings.titles?.[lang] || settings.title,
+  url: absoluteUrl(sectionUrl(lang, '')),
+  inLanguage: lang === 'zh' ? 'zh-Hant' : lang,
+  description: settings.descriptions[lang],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={settings.titles?.[lang] || settings.title}
+  seoTitle={settings.titles?.[lang] || settings.title}
+  description={settings.descriptions[lang]}
+  path={path}
+  alternates={otherLangs}
+  image={settings.defaultCover}
+  type="profile"
+  homeRedirect={lang === 'en'}
+  active="home"
+  jsonLd={[personLd, siteLd]}
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="hero-kicker">{home.hero.kicker}</p>
+        <h1 class="hero-title">{home.hero.headline}</h1>
+        <p class="hero-intro" set:html={heroIntro}></p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href={blogIndexPath(lang)}>{t(lang, 'home.heroCta')}</a>
+          <a class="btn btn-ghost" href={sectionUrl(lang, 'cv')}>{t(lang, 'home.cvCta')}</a>
+        </div>
+        <div class="hero-links">
+          <a href={sectionUrl(lang, 'cv')}>{t(lang, 'nav.cv')}</a>
+          <a href={blogIndexPath(lang)}>{t(lang, 'nav.blog')}</a>
+          <a href={sectionUrl(lang, 'resources')}>{t(lang, 'nav.resources')}</a>
+          <a href={langPath(lang, '/blog/archive/')}>{t(lang, 'blog.archives')}</a>
+        </div>
+      </div>
+
+      <figure class="hero-portrait">
+        <img src={home.hero.photo} alt={home.hero.photoAlt} width="800" height="1000" decoding="async" />
+        <figcaption>
+          <span>{displayName}</span>
+          <span>{new Date().getFullYear()}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {sections.map((section, index) => (
+    <section class="section" id={section.id}>
+      <div class="container">
+        {section.render === 'about' && (
+          <>
+            <SectionHead index={String(index + 1).padStart(2, '0')} title={section.title} />
+            <div class="home-about">
+              <p class="section-note">{settings.descriptions[lang]}</p>
+              <div class="prose" set:html={about.html}></div>
+            </div>
+          </>
+        )}
+
+        {section.render === 'interests' && (
+          <>
+            <SectionHead index={String(index + 1).padStart(2, '0')} title={section.title} />
+            <ul class="interests-list">
+              {home.interests.items.map((item, position) => (
+                <li>
+                  <span class="num">{String(position + 1).padStart(2, '0')}</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {section.render === 'latest' && (
+          <>
+            <SectionHead
+              index={String(index + 1).padStart(2, '0')}
+              title={section.title}
+              note={t(lang, 'home.latestIntro')}
+              href={blogIndexPath(lang)}
+              moreLabel={t(lang, 'home.viewAll')}
+            />
+            <div class="post-grid">
+              {latestPosts.map((post) => <PostPlate post={post} lang={lang} />)}
+            </div>
+          </>
+        )}
+
+        {section.render === 'collections' && (
+          <>
+            <SectionHead
+              index={String(index + 1).padStart(2, '0')}
+              title={section.title}
+              note={t(lang, 'home.collectionsIntro')}
+            />
+            <div class="collection-grid">
+              {collections.map((collection) => (
+                <a class="collection-card" href={collectionUrl(collection.id)}>
+                  <span class="count">{collection.posts.length} {t(lang, 'home.articles')}</span>
+                  <h3>{collection.title}</h3>
+                  <p>{collection.description}</p>
+                  <span class="arrow">{t(lang, 'home.browse')} →</span>
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+
+        {section.render === 'resources' && (
+          <>
+            <SectionHead
+              index={String(index + 1).padStart(2, '0')}
+              title={section.title}
+              note={t(lang, 'home.resourcesIntro')}
+              href={sectionUrl(lang, 'resources')}
+              moreLabel={t(lang, 'home.viewAll')}
+            />
+            <div class="feature-resources">
+              {resources.map((resource) => (
+                <div class="feature-resource">
+                  <h3><a href={resource.url} target="_blank" rel="noopener noreferrer">{resource.name}</a></h3>
+                  <p>{resource.description}</p>
+                  <span class="host">{hostOf(resource.url)}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  ))}
+</BaseLayout>

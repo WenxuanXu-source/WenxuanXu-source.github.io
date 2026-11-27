@@ -1,0 +1,307 @@
+---
+import type { Lang } from '../lib/types';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const labels = {
+  post: t(lang, 'search.category.post'),
+  home: t(lang, 'search.category.home'),
+  cv: t(lang, 'search.category.cv'),
+  resources: t(lang, 'search.category.resources'),
+  en: 'English',
+  zh: '繁體中文',
+  ja: '日本語',
+};
+---
+
+<dialog
+  class="search-dialog"
+  id="wx-search"
+  aria-labelledby="wx-search-title"
+  data-index="/search-index.json"
+  data-labels={JSON.stringify(labels)}
+  data-empty={t(lang, 'search.empty')}
+  data-loading={t(lang, 'search.loading')}
+  data-error={t(lang, 'search.error')}
+  data-results={t(lang, 'search.results')}
+>
+  <div class="search-panel">
+    <h2 class="visually-hidden" id="wx-search-title">{t(lang, 'search.title')}</h2>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+      <input
+        class="search-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={t(lang, 'search.placeholder')}
+        aria-label={t(lang, 'search.placeholder')}
+        data-search-input
+      />
+      <button class="search-close" type="button" data-search-close aria-label={t(lang, 'common.close')}>
+        Esc
+      </button>
+    </div>
+
+    <div class="search-filters" role="group" aria-label={t(lang, 'search.title')}>
+      <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">{t(lang, 'search.all')}</button>
+      <button class="chip" type="button" data-filter="post" aria-pressed="false">{labels.post}</button>
+      <button class="chip" type="button" data-filter="home" aria-pressed="false">{labels.home}</button>
+      <button class="chip" type="button" data-filter="cv" aria-pressed="false">{labels.cv}</button>
+      <button class="chip" type="button" data-filter="resources" aria-pressed="false">{labels.resources}</button>
+    </div>
+
+    <div class="search-body">
+      <p class="search-hint" data-search-hint>{t(lang, 'search.hint')}</p>
+      <p class="search-status" role="status" aria-live="polite" data-search-status hidden></p>
+      <ul class="search-results" data-search-results></ul>
+    </div>
+
+    <div class="search-footer">
+      <span>{t(lang, 'search.hint')}</span>
+      <span>⌘K / Ctrl K</span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('wx-search') as HTMLDialogElement | null;
+  if (dialog) {
+    const input = dialog.querySelector<HTMLInputElement>('[data-search-input]');
+    const resultsEl = dialog.querySelector<HTMLUListElement>('[data-search-results]');
+    const statusEl = dialog.querySelector<HTMLElement>('[data-search-status]');
+    const hintEl = dialog.querySelector<HTMLElement>('[data-search-hint]');
+    const labels = JSON.parse(dialog.dataset.labels || '{}') as Record<string, string>;
+    const emptyText = dialog.dataset.empty || 'No results found.';
+    const loadingText = dialog.dataset.loading || 'Loading index…';
+    const errorText = dialog.dataset.error || 'The search index could not be loaded.';
+    const resultsWord = dialog.dataset.results || 'results';
+    const indexUrl = dialog.dataset.index || '/search-index.json';
+
+    type Entry = {
+      title: string;
+      url: string;
+      lang: 'en' | 'zh' | 'ja';
+      category: 'post' | 'home' | 'cv' | 'resources';
+      excerpt: string;
+      text: string;
+    };
+
+    let entries: Entry[] | null = null;
+    let loadError = false;
+    let loading = false;
+    let activeFilter = 'all';
+    let query = '';
+
+    const normalize = (value: string) => value.normalize('NFKC').toLowerCase();
+    const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const hasCJK = (value: string) => /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/.test(value);
+
+    function partsFor(value: string): string[] {
+      const normalized = normalize(value).trim();
+      if (!normalized) return [];
+      if (hasCJK(normalized)) return [normalized];
+      return [...new Set(normalized.split(/\s+/).filter((part) => part.length > 0))];
+    }
+
+    async function ensureIndex() {
+      if (entries || loading) return;
+      loading = true;
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.textContent = loadingText;
+      }
+      try {
+        const response = await fetch(indexUrl, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error(String(response.status));
+        entries = (await response.json()) as Entry[];
+        loadError = false;
+      } catch {
+        loadError = true;
+        entries = [];
+      } finally {
+        loading = false;
+        run();
+      }
+    }
+
+    function renderSnippet(text: string, parts: string[]): DocumentFragment {
+      const fragment = document.createDocumentFragment();
+      if (!parts.length) {
+        fragment.append(text);
+        return fragment;
+      }
+      const regex = new RegExp(`(${parts.map(escapeRegExp).sort((a, b) => b.length - a.length).join('|')})`, 'gi');
+      let last = 0;
+      for (const match of text.matchAll(regex)) {
+        const index = match.index ?? 0;
+        if (index > last) fragment.append(text.slice(last, index));
+        const mark = document.createElement('mark');
+        mark.textContent = match[0];
+        fragment.append(mark);
+        last = index + match[0].length;
+      }
+      if (last < text.length) fragment.append(text.slice(last));
+      return fragment;
+    }
+
+    function snippet(text: string, rawQuery: string): string {
+      const compact = text.replace(/\s+/g, ' ').trim();
+      const first = partsFor(rawQuery)[0];
+      if (!first) return compact.slice(0, 220);
+      const at = normalize(compact).indexOf(first);
+      if (at < 0) return compact.slice(0, 220);
+      const start = Math.max(0, at - 70);
+      const end = Math.min(compact.length, at + first.length + 130);
+      return `${start > 0 ? '…' : ''}${compact.slice(start, end)}${end < compact.length ? '…' : ''}`;
+    }
+
+    function search(): Entry[] {
+      if (!entries || !query.trim()) return [];
+      const parts = partsFor(query);
+      const scored: { entry: Entry; score: number }[] = [];
+      for (const entry of entries) {
+        if (activeFilter !== 'all' && entry.category !== activeFilter) continue;
+        const title = normalize(entry.title);
+        const excerpt = normalize(entry.excerpt);
+        const text = normalize(entry.text);
+        let score = 0;
+        if (title.includes(normalize(query))) score += 14;
+        for (const part of parts) {
+          if (!part) continue;
+          const inTitle = title.includes(part);
+          const inExcerpt = excerpt.includes(part);
+          const inText = text.includes(part);
+          if (!inTitle && !inExcerpt && !inText) {
+            score = 0;
+            break;
+          }
+          if (inTitle) score += 8;
+          if (inExcerpt) score += 3;
+          if (inText) score += 1;
+        }
+        if (score > 0) scored.push({ entry, score });
+      }
+      return scored.sort((a, b) => b.score - a.score).slice(0, 40).map((item) => item.entry);
+    }
+
+    function run() {
+      if (!resultsEl || !statusEl || !hintEl) return;
+      resultsEl.replaceChildren();
+      if (loadError) {
+        hintEl.hidden = true;
+        statusEl.hidden = false;
+        statusEl.textContent = errorText;
+        return;
+      }
+      if (!query.trim()) {
+        statusEl.hidden = true;
+        hintEl.hidden = false;
+        return;
+      }
+      if (!entries) {
+        hintEl.hidden = true;
+        statusEl.hidden = false;
+        statusEl.textContent = loadingText;
+        return;
+      }
+      hintEl.hidden = true;
+      const found = search();
+      statusEl.hidden = false;
+      statusEl.textContent = found.length ? `${found.length} ${resultsWord}` : emptyText;
+      const parts = partsFor(query);
+      for (const entry of found) {
+        const li = document.createElement('li');
+        li.className = 'search-result';
+        const link = document.createElement('a');
+        link.href = entry.url;
+        const top = document.createElement('div');
+        top.className = 'search-result-top';
+        const title = document.createElement('span');
+        title.className = 'search-result-title';
+        title.append(renderSnippet(entry.title, parts));
+        top.append(title);
+        const meta = document.createElement('div');
+        meta.className = 'search-result-meta';
+        const category = document.createElement('span');
+        category.textContent = labels[entry.category] || entry.category;
+        const lang = document.createElement('span');
+        lang.textContent = labels[entry.lang] || entry.lang;
+        meta.append(category, lang);
+        const excerpt = document.createElement('p');
+        excerpt.className = 'search-result-excerpt';
+        excerpt.append(renderSnippet(snippet(entry.excerpt || entry.text, query), parts));
+        link.append(top, meta, excerpt);
+        li.append(link);
+        resultsEl.append(li);
+      }
+    }
+
+    function setFilter(filter: string) {
+      activeFilter = filter;
+      dialog!.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((button) => {
+        const active = button.dataset.filter === filter;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      run();
+    }
+
+    function open() {
+      if (typeof dialog!.showModal === 'function') dialog!.showModal();
+      else dialog!.setAttribute('open', '');
+      document.body.style.overflow = 'hidden';
+      window.setTimeout(() => input?.focus(), 30);
+      void ensureIndex();
+    }
+
+    function close() {
+      if (dialog!.open && typeof dialog!.close === 'function') dialog!.close();
+      else dialog!.removeAttribute('open');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('[data-search-open]').forEach((button) => {
+      button.addEventListener('click', open);
+    });
+
+    dialog.querySelector<HTMLElement>('[data-search-close]')?.addEventListener('click', close);
+
+    dialog.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((button) => {
+      button.addEventListener('click', () => setFilter(button.dataset.filter || 'all'));
+    });
+
+    input?.addEventListener('input', () => {
+      query = input.value;
+      run();
+    });
+
+    resultsEl?.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) close();
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = '';
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+      const typing = target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        open();
+      } else if (event.key === '/' && !typing && !dialog.open) {
+        event.preventDefault();
+        open();
+      }
+    });
+  }
+</script>

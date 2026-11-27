@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCV, getSettings } from '../lib/content';
+import { renderMarkdown, renderMarkdownInline } from '../lib/markdown';
+import type { Lang } from '../lib/types';
+import { absoluteUrl, sectionUrl } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const settings = getSettings();
+const cv = getCV(lang);
+const path = sectionUrl(lang, 'cv');
+const alternates = { en: '/cv/', zh: '/zh/cv/', ja: '/ja/cv/' } as const;
+
+const rendered = new Map<string, string>();
+for (const section of cv.sections) {
+  rendered.set(section.id, renderMarkdown(section.body).html);
+}
+
+const description = cv.intro.length > 175 ? `${cv.intro.slice(0, 172)}…` : cv.intro;
+const pdfLabel = cv.pdf.label || t(lang, 'cv.title');
+const pdfDownload = cv.pdf.url ? `${pdfLabel.replace(/\s+/g, '-').toLowerCase()}.pdf` : '';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: cv.title,
+  url: absoluteUrl(path),
+  inLanguage: lang === 'zh' ? 'zh-Hant' : lang,
+  mainEntity: {
+    '@type': 'Person',
+    name: settings.displayNames?.[lang] || settings.displayName,
+    url: absoluteUrl(sectionUrl(lang, '')),
+    ...(settings.github ? { sameAs: [settings.github] } : {}),
+  },
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={cv.title}
+  description={description}
+  path={path}
+  alternates={alternates}
+  active="cv"
+  jsonLd={jsonLd}
+>
+  <header class="page-head container">
+    <p class="page-kicker">{t(lang, 'nav.cv')}</p>
+    <h1 class="page-title">{cv.title}</h1>
+    <p class="page-intro" set:html={renderMarkdownInline(cv.intro)}></p>
+    {cv.pdf.url && (
+      <div class="cv-actions">
+        <a class="btn btn-solid" href={cv.pdf.url} target="_blank" rel="noopener">
+          {t(lang, 'cv.viewPdf')}
+        </a>
+        <a class="btn btn-ghost" href={cv.pdf.url} download={pdfDownload}>
+          {t(lang, 'cv.download')}
+        </a>
+      </div>
+    )}
+  </header>
+
+  <div class="container cv-layout">
+    <aside class="cv-index" aria-label={t(lang, 'blog.toc')}>
+      <h2>{t(lang, 'blog.toc')}</h2>
+      <ol>
+        {cv.sections.map((section) => (
+          <li><a href={`#${section.id}`}>{section.title}</a></li>
+        ))}
+      </ol>
+    </aside>
+
+    <div>
+      {cv.pdf.url && (
+        <details class="pdf-details">
+          <summary>{t(lang, 'cv.viewPdf')}</summary>
+          <div class="pdf-viewer">
+            <iframe src={cv.pdf.url} title={pdfLabel} loading="lazy"></iframe>
+          </div>
+        </details>
+      )}
+
+      {cv.sections.length === 0 && (
+        <p class="empty-state">{cv.intro}</p>
+      )}
+
+      {cv.sections.map((section, index) => (
+        <section class="cv-section" id={section.id}>
+          <div class="cv-section-title">
+            <span class="num">{String(index + 1).padStart(2, '0')}</span>
+            <h2>{section.title}</h2>
+          </div>
+          <div class="prose" set:html={rendered.get(section.id)}></div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

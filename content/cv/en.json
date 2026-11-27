@@ -1,0 +1,20 @@
+{
+  "title": "Curriculum Vitae",
+  "intro": "This curriculum vitae is being prepared. Its sections are freely structured and are edited entirely through the administration interface; a PDF version may be attached independently.",
+  "sections": [
+    {
+      "id": "profile",
+      "title": "Profile",
+      "body": "A short academic profile will appear here. Add, rename, remove, and reorder sections in the administration interface. No qualifications or appointments are listed until they are supplied."
+    },
+    {
+      "id": "contact",
+      "title": "Contact",
+      "body": "- Email: [bunkenjo@gmail.com](mailto:bunkenjo@gmail.com)\n- GitHub: [WenxuanXu-source](https://github.com/WenxuanXu-source)"
+    }
+  ],
+  "pdf": {
+    "url": "",
+    "label": "Curriculum Vitae (PDF)"
+  }
+}

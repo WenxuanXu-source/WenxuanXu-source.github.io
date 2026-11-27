@@ -1,0 +1,26 @@
+---
+import ArticlePage from '../../../components/ArticlePage.astro';
+import { getPublishedPosts } from '../../../lib/content';
+import { isLang, type Lang } from '../../../lib/types';
+import { postDateParts } from '../../../lib/url';
+
+export function getStaticPaths() {
+  const posts = getPublishedPosts();
+  const targets: Lang[] = ['en', 'zh', 'ja'];
+  return posts.flatMap((post) => {
+    const { year, month } = postDateParts(post);
+    return targets
+      .filter((lang) => lang !== post.language)
+      .map((lang) => ({
+        params: { lang, path: `${year}/${month}/${post.slug}` },
+        props: { post, chromeLang: lang },
+      }));
+  });
+}
+
+const { post, chromeLang } = Astro.props;
+const { lang } = Astro.params;
+if (!isLang(lang)) throw new Error('Unknown interface language.');
+---
+
+<ArticlePage post={post} chromeLang={chromeLang} />

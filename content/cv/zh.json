@@ -1,0 +1,20 @@
+{
+  "title": "履歷",
+  "intro": "本履歷尚在編製中。各欄目結構可自由調整，全部經由管理介面編輯；PDF 版本可另行附加。",
+  "sections": [
+    {
+      "id": "profile",
+      "title": "簡介",
+      "body": "學術簡介將置於此處。您可在管理介面新增、改名、刪除與調整欄目次序。在資料尚未提供之前，本頁不列出任何學歷或職稱。"
+    },
+    {
+      "id": "contact",
+      "title": "聯絡方式",
+      "body": "- 電郵：[bunkenjo@gmail.com](mailto:bunkenjo@gmail.com)\n- GitHub：[WenxuanXu-source](https://github.com/WenxuanXu-source)"
+    }
+  ],
+  "pdf": {
+    "url": "",
+    "label": "履歷（PDF）"
+  }
+}

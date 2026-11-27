@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { blogIndexPath, sectionUrl } from '../lib/url';
+import { t } from '../lib/i18n';
+
+const lang = 'en' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(lang, 'notFound.title')}
+  description={t(lang, 'notFound.text')}
+  path="/404/"
+  noindex
+>
+  <div class="container not-found">
+    <p class="code">404</p>
+    <h1>{t(lang, 'notFound.title')}</h1>
+    <p>{t(lang, 'notFound.text')}</p>
+    <div class="cv-actions">
+      <a class="btn btn-solid" href={sectionUrl(lang, '')}>{t(lang, 'notFound.back')}</a>
+      <a class="btn btn-ghost" href={blogIndexPath(lang)}>{t(lang, 'nav.blog')}</a>
+    </div>
+  </div>
+</BaseLayout>
