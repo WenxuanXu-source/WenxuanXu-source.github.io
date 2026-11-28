@@ -101,9 +101,9 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content={seoTitle || title} />
 
-    <link rel="icon" href="/favicon/favicon.ico" sizes="any" data-icon-dark="/favicon/favicon.ico" data-icon-light="/favicon/favicon-light.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" data-icon-dark="/favicon/favicon-32x32.png" data-icon-light="/favicon/favicon-light-32x32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" data-icon-dark="/favicon/apple-touch-icon.png" data-icon-light="/favicon/apple-touch-icon-light.png" />
+    <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={`${settings.titles?.en || settings.title} — RSS`} href="/rss.xml" />
 
     {alternates && LANGS.map((item) => (
@@ -128,9 +128,6 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           var fallback = document.documentElement.getAttribute('data-default-theme') || 'dark';
           var theme = stored === 'light' || stored === 'dark' ? stored : fallback;
           document.documentElement.setAttribute('data-theme', theme);
-          document.querySelectorAll('link[data-icon-dark]').forEach(function (icon) {
-            icon.setAttribute('href', icon.getAttribute('data-icon-' + theme) || '');
-          });
         } catch (error) {}
       })();
     </script>
@@ -190,18 +187,9 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       (() => {
         const root = document.documentElement;
         const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-        const syncThemeIcons = () => {
-          const theme = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-          document.querySelectorAll<HTMLLinkElement | HTMLImageElement>('[data-icon-dark]').forEach((icon) => {
-            const path = icon.getAttribute(`data-icon-${theme}`);
-            if (path) icon.setAttribute(icon instanceof HTMLImageElement ? 'src' : 'href', path);
-          });
-        };
-        syncThemeIcons();
         toggle?.addEventListener('click', () => {
           const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
           root.setAttribute('data-theme', next);
-          syncThemeIcons();
           try {
             localStorage.setItem('wxb-theme', next);
           } catch {

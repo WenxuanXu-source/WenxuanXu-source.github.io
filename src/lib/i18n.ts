@@ -5,7 +5,7 @@ const en = {
   'nav.home': 'Front Page',
   'nav.cv': 'Curriculum Vitae',
   'nav.statement': 'Academic Statement',
-  'nav.recent': 'Recent Research',
+  'nav.recent': 'Recent Studies and Learning',
   'nav.blog': 'Blog',
   'nav.resources': 'Online Resources',
   'controls.language': 'Language',

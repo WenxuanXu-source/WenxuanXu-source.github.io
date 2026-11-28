@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BnKnPages</string>
+    <string name="title_activity_main">BnKnPages</string>
+    <string name="package_name">uk.wenxuanxu.bnknpages</string>
+    <string name="custom_url_scheme">uk.wenxuanxu.bnknpages</string>
+</resources>
