@@ -1,5 +1,6 @@
 import type { Lang, PostMeta } from './types';
 import { LANG_LOCALE } from './types';
+import { t } from './i18n';
 
 export const SITE = 'https://www.wenxuanxu.uk';
 
@@ -133,6 +134,12 @@ export function readingMinutes(body: string): number {
     .split(/\s+/)
     .filter(Boolean).length;
   return Math.max(1, Math.ceil(cjk / 400 + words / 220));
+}
+
+/** A long manuscript reads in hours, not minutes; nobody counts past 999. */
+export function readingLabel(minutes: number, lang: Lang): string {
+  if (minutes >= 120) return `${Math.round(minutes / 60)} ${t(lang, 'blog.hoursRead')}`;
+  return `${minutes} ${t(lang, 'blog.minRead')}`;
 }
 
 export function absoluteUrl(path: string): string {

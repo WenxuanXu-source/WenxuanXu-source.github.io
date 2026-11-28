@@ -6,7 +6,7 @@ import { getPublicPosts } from '../lib/content';
 import { corpusStats } from '../lib/corpus';
 import { t } from '../lib/i18n';
 import { LANG_HTML, LANG_LABEL, LANG_SHORT, type Lang } from '../lib/types';
-import { absoluteUrl, blogIndexPath, blogTimelinePath, formatMonth, postUrl } from '../lib/url';
+import { absoluteUrl, blogIndexPath, blogTimelinePath, formatMonth, postUrl, readingLabel } from '../lib/url';
 
 interface Props {
   lang: Lang;
@@ -161,7 +161,7 @@ function percent(value: number, total: number): number {
                     </a>
                     <span class="tl-meta">
                       <span class="lang-badge">{LANG_SHORT[entry.lang]}</span>
-                      <span>{entry.minutes} {t(lang, 'blog.minRead')}</span>
+                      <span>{readingLabel(entry.minutes, lang)}</span>
                       <span class="dot">·</span>
                       <span>{entry.words.toLocaleString('en-GB')}</span>
                     </span>

@@ -6,7 +6,7 @@ import { getAdjacentPosts, getCollections, getRelatedPosts, getSettings } from '
 import { renderMarkdown } from '../lib/markdown';
 import { LANG_HTML, LANG_LABEL, LANG_SHORT, type Lang, type Post } from '../lib/types';
 import {
-  absoluteUrl, blogIndexPath, collectionUrl, formatDate, postUrl, readingMinutes, sectionUrl, slugify, tagUrl,
+  absoluteUrl, blogIndexPath, collectionUrl, formatDate, postUrl, readingLabel, readingMinutes, sectionUrl, slugify, tagUrl,
 } from '../lib/url';
 import { t } from '../lib/i18n';
 
@@ -124,7 +124,7 @@ const jsonLd = [
         </>
       )}
       <span class="dot">·</span>
-      <span>{minutes} {t(ui, 'blog.minRead')}</span>
+      <span>{readingLabel(minutes, ui)}</span>
       <span class="dot">·</span>
       <span>{LANG_LABEL[lang]}</span>
     </div>

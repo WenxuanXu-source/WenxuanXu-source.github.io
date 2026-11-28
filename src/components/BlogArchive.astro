@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BlogViews from './BlogViews.astro';
 import { getArchives } from '../lib/content';
 import { LANG_SHORT, type Lang } from '../lib/types';
-import { blogArchivePath, formatMonth, postUrl, readingMinutes } from '../lib/url';
+import { blogArchivePath, formatMonth, postUrl, readingLabel, readingMinutes } from '../lib/url';
 import { t } from '../lib/i18n';
 
 interface Props {
@@ -58,7 +58,7 @@ const jsonLd = {
               {month.posts.map((post) => (
                 <li>
                   <a href={postUrl(post)}>{post.title}</a>
-                  <span class="meta">{LANG_SHORT[post.language]} · {readingMinutes(post.body)} {t(lang, 'blog.minRead')}</span>
+                  <span class="meta">{LANG_SHORT[post.language]} · {readingLabel(readingMinutes(post.body), lang)}</span>
                 </li>
               ))}
             </ul>

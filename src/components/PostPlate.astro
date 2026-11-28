@@ -1,8 +1,7 @@
 ---
 import type { Lang, Post } from '../lib/types';
 import { LANG_LABEL, LANG_SHORT } from '../lib/types';
-import { formatDate, postUrl, readingMinutes } from '../lib/url';
-import { t } from '../lib/i18n';
+import { formatDate, postUrl, readingLabel, readingMinutes } from '../lib/url';
 import { getSettings } from '../lib/content';
 
 interface Props {
@@ -22,7 +21,7 @@ const cover = post.featuredImage || settings.defaultCover;
   <div class="post-plate-meta">
     <span>{formatDate(post.publishedAt, lang, { month: 'short' })}</span>
     <span class="lang-badge" title={LANG_LABEL[post.language]}>{LANG_SHORT[post.language]}</span>
-    <span>{readingMinutes(post.body)} {t(lang, 'blog.minRead')}</span>
+    <span>{readingLabel(readingMinutes(post.body), lang)}</span>
   </div>
   <h3 class="post-plate-title">{post.title}</h3>
   <p class="post-plate-excerpt">{post.excerpt}</p>

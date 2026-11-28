@@ -1,8 +1,7 @@
 ---
 import type { Lang, Post } from '../lib/types';
 import { LANG_LABEL, LANG_SHORT } from '../lib/types';
-import { formatDate, postUrl, readingMinutes } from '../lib/url';
-import { t } from '../lib/i18n';
+import { formatDate, postUrl, readingLabel, readingMinutes } from '../lib/url';
 
 interface Props {
   post: Post;
@@ -22,7 +21,7 @@ const { post, lang } = Astro.props;
     </div>
     <div class="post-row-side">
       <span class="lang-badge" title={LANG_LABEL[post.language]}>{LANG_SHORT[post.language]}</span>
-      <span class="read-time">{readingMinutes(post.body)} {t(lang, 'blog.minRead')}</span>
+      <span class="read-time">{readingLabel(readingMinutes(post.body), lang)}</span>
     </div>
   </a>
 </li>
