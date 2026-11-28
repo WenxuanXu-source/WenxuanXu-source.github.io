@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: '../dist',
   server: {
     androidScheme: 'https',
-    appStartPath: '/admin/',
+    appStartPath: '/admin/index.html',
   },
 };
 
