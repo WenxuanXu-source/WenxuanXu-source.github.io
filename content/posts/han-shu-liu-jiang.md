@@ -6,7 +6,7 @@ language: zh
 excerpt: 2024 年冬到 2025 年初，我在西北大學《漢書》研讀班領讀卷九十五〈西南夷兩粵朝鮮傳〉，六期彙報留下了一份三百三十一頁的文字整理稿。這篇文章說明它的緣起、體例與結構，並整理出幾條我認為值得繼續追問的線索。
 createdAt: '2026-11-28'
 publishedAt: '2026-11-28'
-updatedAt: ''
+updatedAt: '2026-11-28'
 status: published
 tags:
   - 秦漢史
