@@ -185,6 +185,24 @@ export async function putFile(
   sha?: string,
   isBase64 = false,
 ): Promise<WriteResult> {
+  if (sha) {
+    // GitHub silently creates the file when a supplied sha no longer matches a
+    // deleted path. That is how a deleted essay came back to life: a stale card
+    // in a collection was "removed", and the write re-created the file. A call
+    // that claims to modify an existing file must prove it is still there.
+    try {
+      await getFile(path);
+    } catch (error) {
+      if (error instanceof GitHubError && error.kind === 'notfound') {
+        throw new GitHubError(
+          'conflict',
+          `${path} no longer exists in the repository. Reload before saving.`,
+          409,
+        );
+      }
+      throw error;
+    }
+  }
   const body: Record<string, string> = {
     message,
     content: isBase64 ? content : encodeBase64(content),
