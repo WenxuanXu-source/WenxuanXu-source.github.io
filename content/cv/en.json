@@ -1,16 +1,36 @@
 {
   "title": "Curriculum Vitae",
-  "intro": "This curriculum vitae is being prepared. Its sections are freely structured and are edited entirely through the administration interface; a PDF version may be attached independently.",
+  "intro": "M.A. student in Chinese History at Peking University, specialising in Early China Studies. My research focuses on political and conceptual transformation in late pre-imperial China, early Chinese historiography, textual criticism, and excavated materials.",
   "sections": [
     {
       "id": "profile",
-      "title": "Profile",
-      "body": "A short academic profile will appear here. Add, rename, remove, and reorder sections in the administration interface. No qualifications or appointments are listed until they are supplied."
+      "title": "Personal Information",
+      "body": "**Xu Wenxuan**\n\n- Email: [wxxu25@stu.pku.edu.cn](mailto:wxxu25@stu.pku.edu.cn)\n- ORCID: [0009-0004-0671-2276](https://orcid.org/0009-0004-0671-2276)\n- Current Institution: Peking University"
     },
     {
-      "id": "contact",
-      "title": "Contact",
-      "body": "- Email: [bunkenjo@gmail.com](mailto:bunkenjo@gmail.com)\n- GitHub: [WenxuanXu-source](https://github.com/WenxuanXu-source)"
+      "id": "research-interests",
+      "title": "Research Interests",
+      "body": "- Political and Conceptual Transformation in Late Pre-imperial China\n- Historiography in Early China\n- Textual Criticism of Early Chinese Historical Sources\n- Philology and Palaeography on Excavated Materials\n- Comparative History of Ancient Civilisations"
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "body": "### Peking University\n\n**M.A. in Chinese History | September 2025–Present**\n\n- Current GPA: 4.00/4.00.\n- Specialised in Early China Studies.\n\n### Northwest University\n\n**B.A. in History | September 2021–June 2025**\n\n- GPA: 3.91/4.00.\n- Undergraduate dissertation: “On the Chronology of Jin in the Early Eighth Century B.C.E.”"
+    },
+    {
+      "id": "research-experience",
+      "title": "Research Experience",
+      "body": "### The Formation and Evolution of Excavated Materials and Early Chinese Sources\n\n**Independent Research | 2023–2024**\n\nExamined the relationships among early Chinese texts through textual comparison, investigating the patterns of development of different motifs across distinct lines of textual transmission, and exploring the processes of textual production and evolution.\n\n**Selected Research Papers**\n\n- “Constructing Guo Yan 郭偃: The Formation and Transformation of Ministerial and Ruler Images in the Spring and Autumn Period,” March 2023.\n- “The Illness and Nightmares of Lord Jing of Jin 晉景公: The Historical Development of the Tale of the Orphan of Zhao,” April 2023.\n- “Eternity and A Day: The Formation, Nature, and Transmission of the You Yu 由余 Text in the ‘Yi Wen Zhi’ 藝文志 of the *Han Shu*,” May 2023; published in *Youth History Forum*, 2024 (2): 140–153.\n- “Reproduction: A Study of Textual Production in Public Textual Traditions from Pre-Qin to Han China,” July 2023.\n- “Two Facets of the ‘Shi Zuo’ 侍坐 Chapter in the *Analects*: On the Role of ‘Bridge Texts’ in Textual Evolution,” August 2023.\n- “Lingual Power: Reconsidering the Public Texts from Pre-Qin to Han China,” November 2023.\n- “A New Edition and Reconsideration of ‘Jian Da Wang Bo Han’ 柬大王泊旱 in the Shanghai Museum Bamboo Manuscripts: On the Process of Philosophical Recasting in Textual Evolution,” May 2024.\n\n### Early Chinese Historiography and Intellectual History from the Perspectives of Textual Criticism and Source Criticism\n\n**Independent Research | 2024–2025**\n\nApproached extant early Chinese historical writings from the perspective of textual production and examined their underlying sources. Investigated the relationship between historical facts and hearsay in historical records, tracing the origins and transmission of historical traditions and exploring their significance for the study of intellectual history.\n\n**Selected Research Papers**\n\n- “Donatio Filii Caeli: The Identification of *Qin ji* 秦記 and the Zhou-identity of Qin,” April 2024.\n- “An Examination of the ‘Yi Rong Yi’ in the *Pseudo Old Manuscript of Shang Shu*, Chapter ‘Wucheng’ 武成,” November 2024.\n- “‘Wei Xian Jia Wang Zheng Jue Shi’ 惟先假王正厥事: Classical Exegesis and Politics in the Late Western Han,” December 2024.\n- “The Chronology of Historical Events at the Western Zhou–Eastern Zhou Transition,” January 2025.\n- “On the Chronology of Jin in the Early Eighth Century B.C.E.,” Undergraduate Dissertation, March 2025.\n- “The Battle of Qianmu 千畝 and the Question of the Birth Year of Huan Shu of Quwo 曲沃桓叔,” October 2025.\n\n### Political and Conceptual Transformation in Late Pre-imperial China\n\n**Independent Research | 2025–Present**\n\nThis research topic will form the basis of my master’s dissertation at Peking University and comprises two main dimensions. First, it re-examines the process of political transformation from the late Western Zhou to the early Eastern Zhou through historical source criticism, palaeography and archaeology. Second, it investigates the emergence and evolution of the concept of “antiquity” as a historical category emphasising rupture in the Eastern Zhou period, its manifestations in historiographical discourse, and its influence on the political and intellectual construction of imperial China.\n\n**Selected Research Papers**\n\n- “On the Salt and Metal Trade in Early China (900–81 B.C.E.),” November 2025.\n- “Chronological Problems at the Western Zhou–Eastern Zhou Transition and the Transformation of the Zhou Dynasty (841–722 B.C.E.),” January 2026.\n- “Constructing ‘Antiquity’: Bronze Inscription and the Transition of Historical Concept during the Spring and Autumn China (722–500 B.C.E.),” April 2026.\n- “On the Chronology of King Li of Zhou 周厲王 and Related Problems,” October 2026.\n- “Establishing the Jingshi 京師: Jin’s Western Expansion and the Transformation of the Political Landscape in the Guanzhong Region at the Western Zhou–Eastern Zhou Transition,” November 2026."
+    },
+    {
+      "id": "languages",
+      "title": "Languages",
+      "body": "- Chinese (Mandarin and Literary)\n- English (IELTS 7.5)\n- Japanese (Reading Proficiency)"
+    },
+    {
+      "id": "research-skills",
+      "title": "Research Skills",
+      "body": "- **Palaeography:** Oracle bone inscriptions, bronze inscriptions, and script forms in bamboo and silk manuscripts.\n- **Archaeology:** Familiar with archaeological reports and standard archaeological fieldwork procedures. Archaeological internship at the Anyang Field Station of the Chinese Academy of Social Sciences, Yinxu (Yin Ruins), March–April 2024.\n- **Digital Humanities:** GIS mapping and the construction and management of historical databases."
     }
   ],
   "pdf": {
