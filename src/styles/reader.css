@@ -1,0 +1,368 @@
+/* ==========================================================================
+   Reader layer — progress, type controls, anchors, footnote previews
+   Imported after prose.css so the reader choices win over the defaults.
+   ========================================================================== */
+
+.wx-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, var(--accent), var(--emphasis));
+  transform: scaleX(0);
+  transform-origin: left top;
+  transition: opacity 0.25s var(--ease);
+}
+
+.wx-progress[data-active="yes"] {
+  opacity: 0.85;
+  transform: scaleX(calc(var(--wx-progress, 0%) / 100));
+}
+
+/* Reader controls --------------------------------------------------------- */
+
+.wx-reader {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 55;
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+}
+
+.wx-reader-toggle {
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-family: var(--font-latin);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.wx-reader-toggle:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.wx-reader-panel {
+  width: min(19rem, calc(100vw - 3rem));
+  padding: 1rem 1.1rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.wx-reader-group {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.wx-reader-seg {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.wx-reader-seg button {
+  flex: 1;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.wx-reader-seg button:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.wx-reader-seg button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.wx-reader-reset {
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.wx-reader-reset:hover {
+  color: var(--accent);
+}
+
+/* Reader choices ---------------------------------------------------------- */
+
+html[data-reader-size="sm"] .prose,
+html[data-reader-size="sm"][lang="zh-Hant"] .prose,
+html[data-reader-size="sm"][lang="ja"] .prose {
+  font-size: 0.95rem;
+}
+
+html[data-reader-size="md"] .prose,
+html[data-reader-size="md"][lang="zh-Hant"] .prose,
+html[data-reader-size="md"][lang="ja"] .prose {
+  font-size: 1.03rem;
+}
+
+html[data-reader-size="lg"] .prose,
+html[data-reader-size="lg"][lang="zh-Hant"] .prose,
+html[data-reader-size="lg"][lang="ja"] .prose {
+  font-size: 1.19rem;
+}
+
+html[data-reader-measure="narrow"] {
+  --measure: 34rem;
+}
+
+html[data-reader-measure="normal"] {
+  --measure: 46rem;
+}
+
+html[data-reader-measure="wide"] {
+  --measure: 62rem;
+}
+
+/* Contents scroll spy ----------------------------------------------------- */
+
+.toc a.is-active {
+  color: var(--text-strong);
+  border-left-color: var(--emphasis);
+}
+
+/* Heading anchors --------------------------------------------------------- */
+
+.prose h2[id],
+.prose h3[id],
+.prose h4[id] {
+  position: relative;
+}
+
+.wx-permalink {
+  margin-left: 0.45em;
+  color: var(--faint);
+  font-size: 0.8em;
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.prose h2[id]:hover .wx-permalink,
+.prose h3[id]:hover .wx-permalink,
+.prose h4[id]:hover .wx-permalink,
+.wx-permalink:focus-visible {
+  opacity: 1;
+}
+
+.wx-permalink:hover {
+  color: var(--accent);
+}
+
+.wx-permalink[data-copied="yes"] {
+  opacity: 1;
+  color: var(--emphasis);
+}
+
+/* Footnote previews ------------------------------------------------------- */
+
+.wx-tip {
+  position: fixed;
+  z-index: 70;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.wx-tip[hidden] {
+  display: none;
+}
+
+.wx-tip .footnote-item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wx-tip .footnote-item + .footnote-item {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.wx-tip p {
+  margin: 0;
+}
+
+.wx-tip p + p {
+  margin-top: 0.5rem;
+}
+
+.wx-tip pre {
+  display: none;
+}
+
+/* Shortcut sheet ---------------------------------------------------------- */
+
+.wx-keys {
+  width: min(30rem, calc(100vw - 3rem));
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.wx-keys::backdrop {
+  background: var(--backdrop);
+}
+
+.wx-keys-panel {
+  padding: 1.6rem clamp(1.3rem, 4vw, 2rem) 1.4rem;
+}
+
+.wx-keys h2 {
+  margin: 0 0 1rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-weight: 500;
+}
+
+.wx-keys ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.wx-keys li {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.92rem;
+}
+
+.wx-keys-combo {
+  display: flex;
+  gap: 0.25rem;
+  flex: none;
+}
+
+.wx-keys kbd {
+  min-width: 1.6rem;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--radius);
+  background: var(--bg-3);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-align: center;
+}
+
+.wx-keys .btn-link {
+  margin-top: 1.2rem;
+  color: var(--faint);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 700px) {
+  .wx-reader-toggle {
+    width: 2.3rem;
+    height: 2.3rem;
+    font-size: 0.76rem;
+  }
+}
+
+/* Command palette rows ---------------------------------------------------- */
+
+.search-result.is-command button {
+  display: block;
+  width: 100%;
+  padding: 1rem 1.3rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.search-result.is-selected {
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.search-result.is-selected a,
+.search-result.is-selected button {
+  color: var(--text-strong);
+}
+
+.command-key {
+  flex: none;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-3);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+/* Print ------------------------------------------------------------------ */
+
+@media print {
+  .wx-progress,
+  .wx-reader,
+  .wx-keys,
+  .wx-tip,
+  .wx-permalink {
+    display: none !important;
+  }
+}

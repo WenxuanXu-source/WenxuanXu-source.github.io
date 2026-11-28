@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Constellation — decorative citation-network layer (dark academia x future)
+   Purely ornamental: every colour is a theme variable, and the per-theme
+   alphas below are the single source of truth for how visible the pattern is.
+   They are tuned against body copy — --text and --muted on --bg — which stay
+   around 14:1 and 5.5:1 respectively even where a node sits directly under a
+   glyph, so WCAG AA holds in both themes. (--faint chrome already sits under
+   AA on a bare background, in either theme; this layer is measured against the
+   body text, and it only shaves a few hundredths off that ratio.)
+   Raise these numbers and you are gambling with contrast — keep them dimmer.
+   ========================================================================== */
+
+.constellation {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+
+  /* Node fills, link strokes and the beacon rings. All four are alpha values
+     in 0–1, painted from --accent (plain nodes and links) and --emphasis
+     (highlight nodes).
+
+     Measured against the dark-theme inks on --bg, these keep --text at ~14:1
+     and --muted at ~6:1 even where a node sits directly under a glyph, and
+     ~5:1 for --muted when a node and its halo stack. That is AA with room to
+     spare; anything brighter starts eating the body-text budget. */
+  --constellation-node-alpha: 0.16;
+  --constellation-highlight-alpha: 0.11;
+  --constellation-link-alpha: 0.08;
+  --constellation-halo-alpha: 0.05;
+
+  /* Fade the network before it reaches any edge, so it never forms a hard
+     frame around the section it decorates. */
+  --constellation-fade: radial-gradient(
+    128% 96% at 74% 26%,
+    #000 0%,
+    rgba(0, 0, 0, 0.78) 42%,
+    rgba(0, 0, 0, 0.34) 72%,
+    transparent 94%
+  );
+  -webkit-mask-image: var(--constellation-fade);
+  mask-image: var(--constellation-fade);
+}
+
+/* Cream ground + dark ink: the light theme has less headroom, because every
+   decorative mark darkens the background under dark text. Dimmer still. */
+html[data-theme="light"] .constellation {
+  --constellation-node-alpha: 0.13;
+  --constellation-highlight-alpha: 0.09;
+  --constellation-link-alpha: 0.06;
+  --constellation-halo-alpha: 0.04;
+}
+
+.constellation__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+/* The canvas is only revealed once the script has proved it can paint; until
+   then (or if 2D canvas is missing altogether) the static SVG stands in. */
+.constellation[data-canvas="ready"] .constellation__canvas {
+  visibility: visible;
+}
+
+.constellation[data-canvas="ready"] .constellation__fallback {
+  display: none;
+}
+
+.constellation__fallback {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.constellation__fallback .is-star {
+  fill: var(--accent);
+  opacity: var(--constellation-node-alpha);
+}
+
+.constellation__fallback .is-star-highlight {
+  fill: var(--emphasis);
+  opacity: var(--constellation-highlight-alpha);
+}
+
+.constellation__fallback .is-link {
+  stroke: var(--accent);
+  opacity: var(--constellation-link-alpha);
+  /* Hairline in device pixels: the lines carry vector-effect="non-scaling-stroke",
+     so the stretched viewBox cannot fatten them. */
+  stroke-width: 0.6;
+}
+
+/* A section-level modifier for denser, calmer pages: the network recedes. */
+.constellation--quiet {
+  --constellation-node-alpha: 0.12;
+  --constellation-highlight-alpha: 0.085;
+  --constellation-link-alpha: 0.055;
+  --constellation-halo-alpha: 0.035;
+}
+
+html[data-theme="light"] .constellation--quiet {
+  --constellation-node-alpha: 0.1;
+  --constellation-highlight-alpha: 0.07;
+  --constellation-link-alpha: 0.045;
+  --constellation-halo-alpha: 0.03;
+}
+
+/* prefers-reduced-motion changes nothing here: the script paints one static
+   frame and never starts its loop, and the brightness is already the dimmest
+   of the two states. See Constellation.astro. */
+
+@media print {
+  .constellation {
+    display: none;
+  }
+}

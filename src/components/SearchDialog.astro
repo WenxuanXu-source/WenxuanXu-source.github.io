@@ -16,6 +16,22 @@ const labels = {
   zh: '繁體中文',
   ja: '日本語',
 };
+const commandLabels = {
+  theme: t(lang, 'command.theme'),
+  front: t(lang, 'command.home'),
+  curriculum: t(lang, 'command.cv'),
+  blog: t(lang, 'command.blog'),
+  resources: t(lang, 'command.resources'),
+  archive: t(lang, 'command.archive'),
+  timeline: t(lang, 'command.timeline'),
+  network: t(lang, 'command.network'),
+  notes: t(lang, 'command.notes'),
+  notesExport: t(lang, 'command.notesExport'),
+  copy: t(lang, 'command.copyLink'),
+  top: t(lang, 'command.top'),
+  shortcuts: t(lang, 'command.shortcuts'),
+  admin: t(lang, 'command.admin'),
+};
 ---
 
 <dialog
@@ -24,10 +40,12 @@ const labels = {
   aria-labelledby="wx-search-title"
   data-index="/search-index.json"
   data-labels={JSON.stringify(labels)}
+  data-command-labels={JSON.stringify(commandLabels)}
   data-empty={t(lang, 'search.empty')}
   data-loading={t(lang, 'search.loading')}
   data-error={t(lang, 'search.error')}
   data-results={t(lang, 'search.results')}
+  data-command-word={t(lang, 'palette.commands')}
 >
   <div class="search-panel">
     <h2 class="visually-hidden" id="wx-search-title">{t(lang, 'search.title')}</h2>
@@ -36,10 +54,14 @@ const labels = {
       <input
         class="search-input"
         type="search"
+        role="combobox"
+        aria-expanded="false"
+        aria-controls="wx-search-results"
+        aria-autocomplete="list"
         autocomplete="off"
         spellcheck="false"
-        placeholder={t(lang, 'search.placeholder')}
-        aria-label={t(lang, 'search.placeholder')}
+        placeholder={t(lang, 'palette.placeholder')}
+        aria-label={t(lang, 'search.title')}
         data-search-input
       />
       <button class="search-close" type="button" data-search-close aria-label={t(lang, 'common.close')}>
@@ -58,17 +80,19 @@ const labels = {
     <div class="search-body">
       <p class="search-hint" data-search-hint>{t(lang, 'search.hint')}</p>
       <p class="search-status" role="status" aria-live="polite" data-search-status hidden></p>
-      <ul class="search-results" data-search-results></ul>
+      <ul class="search-results" id="wx-search-results" role="listbox" data-search-results></ul>
     </div>
 
     <div class="search-footer">
-      <span>{t(lang, 'search.hint')}</span>
+      <span>{t(lang, 'palette.hint')}</span>
       <span>⌘K / Ctrl K</span>
     </div>
   </div>
 </dialog>
 
 <script>
+  import { cycleTheme } from '../lib/reader';
+
   const dialog = document.getElementById('wx-search') as HTMLDialogElement | null;
   if (dialog) {
     const input = dialog.querySelector<HTMLInputElement>('[data-search-input]');
@@ -76,11 +100,15 @@ const labels = {
     const statusEl = dialog.querySelector<HTMLElement>('[data-search-status]');
     const hintEl = dialog.querySelector<HTMLElement>('[data-search-hint]');
     const labels = JSON.parse(dialog.dataset.labels || '{}') as Record<string, string>;
+    const commandLabels = JSON.parse(dialog.dataset.commandLabels || '{}') as Record<string, string>;
     const emptyText = dialog.dataset.empty || 'No results found.';
     const loadingText = dialog.dataset.loading || 'Loading index…';
     const errorText = dialog.dataset.error || 'The search index could not be loaded.';
     const resultsWord = dialog.dataset.results || 'results';
+    const commandWord = dialog.dataset.commandWord || 'Commands';
     const indexUrl = dialog.dataset.index || '/search-index.json';
+    const pageLang = document.documentElement.dataset.pageLang || 'en';
+    const base = pageLang === 'en' ? '' : `/${pageLang}`;
 
     type Entry = {
       title: string;
@@ -91,11 +119,22 @@ const labels = {
       text: string;
     };
 
+    type Command = {
+      title: string;
+      hint: string;
+      keywords: string;
+      href?: string;
+      select?: () => void;
+      needs?: string;
+    };
+
     let entries: Entry[] | null = null;
     let loadError = false;
     let loading = false;
     let activeFilter = 'all';
     let query = '';
+    let rows: HTMLLIElement[] = [];
+    let cursor = -1;
 
     const normalize = (value: string) => value.normalize('NFKC').toLowerCase();
     const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -111,10 +150,6 @@ const labels = {
     async function ensureIndex() {
       if (entries || loading) return;
       loading = true;
-      if (statusEl) {
-        statusEl.hidden = false;
-        statusEl.textContent = loadingText;
-      }
       try {
         const response = await fetch(indexUrl, { credentials: 'same-origin' });
         if (!response.ok) throw new Error(String(response.status));
@@ -189,9 +224,140 @@ const labels = {
       return scored.sort((a, b) => b.score - a.score).slice(0, 40).map((item) => item.entry);
     }
 
+    /* Commands ------------------------------------------------------------ */
+
+    const commandList: Command[] = [
+      { title: commandLabels.theme, hint: 'T', keywords: 'theme dark light colour color 主題 テーマ', select: () => cycleTheme() },
+      { title: commandLabels.front, hint: 'H', keywords: 'home front page 首頁 ホーム', href: `${base}/` },
+      { title: commandLabels.curriculum, hint: 'C', keywords: 'cv curriculum vitae 簡歷 履歴書', href: `${base}/cv/` },
+      { title: commandLabels.blog, hint: 'B', keywords: 'blog essays writing 博客 ブログ', href: `${base}/blog/` },
+      { title: commandLabels.resources, hint: 'R', keywords: 'resources shelf links 資源 オンライン資源', href: `${base}/resources/` },
+      { title: commandLabels.archive, hint: '', keywords: 'archive month 歸檔 アーカイブ', href: `${base}/blog/archive/` },
+      { title: commandLabels.timeline, hint: '', keywords: 'timeline chronology years 年表', href: `${base}/blog/timeline/` },
+      { title: commandLabels.network, hint: '', keywords: 'network graph map tags 圖譜 ネットワーク', href: `${base}/blog/network/` },
+      {
+        title: commandLabels.notes,
+        hint: '',
+        keywords: 'notes marginalia highlights 眉批 傍注',
+        needs: '[data-notes-toggle]',
+        select: () => document.querySelector<HTMLElement>('[data-notes-toggle]')?.click(),
+      },
+      {
+        title: commandLabels.notesExport,
+        hint: '',
+        keywords: 'notes export markdown download 匯出 書き出し',
+        needs: '[data-notes-export]',
+        select: () => document.querySelector<HTMLElement>('[data-notes-export]')?.click(),
+      },
+      {
+        title: commandLabels.copy,
+        hint: '',
+        keywords: 'copy link url address 複製 共有',
+        select: () => {
+          void navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
+        },
+      },
+      { title: commandLabels.top, hint: '', keywords: 'top scroll up beginning 頁首 先頭', select: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
+      { title: commandLabels.shortcuts, hint: '?', keywords: 'keys keyboard shortcut help 捷徑 操作', select: () => openShortcuts() },
+      { title: commandLabels.admin, hint: '', keywords: 'admin cms editor login 管理 編集', href: '/admin/' },
+    ];
+
+    function openShortcuts() {
+      const keys = document.getElementById('wx-keys') as HTMLDialogElement | null;
+      if (!keys) return;
+      if (typeof keys.showModal === 'function') keys.showModal();
+      else keys.setAttribute('open', '');
+    }
+
+    function commandMode(): boolean {
+      return query.trimStart().startsWith('>');
+    }
+
+    function matchCommands(term: string): Command[] {
+      const parts = partsFor(term);
+      const pool = commandList.filter((command) => !command.needs || Boolean(document.querySelector(command.needs)));
+      if (!parts.length) return pool;
+      return pool
+        .filter((command) => {
+          const haystack = normalize(`${command.title} ${command.hint} ${command.keywords}`);
+          return parts.every((part) => haystack.includes(part));
+        })
+        .slice(0, 14);
+    }
+
+    function commandRow(command: Command, index: number): HTMLLIElement {
+      const li = document.createElement('li');
+      li.className = 'search-result is-command';
+      li.setAttribute('role', 'option');
+      li.id = `wx-search-command-${index}`;
+      li.dataset.commandIndex = String(index);
+      const button = document.createElement('button');
+      button.type = 'button';
+      const top = document.createElement('div');
+      top.className = 'search-result-top';
+      const title = document.createElement('span');
+      title.className = 'search-result-title';
+      title.append(renderSnippet(command.title, partsFor(query.replace(/^>\s*/, ''))));
+      top.append(title);
+      if (command.hint) {
+        const badge = document.createElement('kbd');
+        badge.className = 'command-key';
+        badge.textContent = command.hint;
+        top.append(badge);
+      }
+      const meta = document.createElement('div');
+      meta.className = 'search-result-meta';
+      meta.textContent = commandWord;
+      button.append(top, meta);
+      li.append(button);
+      return li;
+    }
+
+    function selectRow(index: number) {
+      rows.forEach((row, position) => {
+        row.classList.toggle('is-selected', position === index);
+        row.setAttribute('aria-selected', String(position === index));
+      });
+      cursor = index;
+      if (input) input.setAttribute('aria-activedescendant', rows[index]?.id || '');
+      if (index >= 0) rows[index]?.scrollIntoView({ block: 'nearest' });
+    }
+
+    function activateRow(index: number) {
+      const row = rows[index];
+      if (!row) return;
+      const link = row.querySelector<HTMLAnchorElement>('a');
+      if (link) {
+        window.location.href = link.href;
+        return;
+      }
+      const command = commandList[Number(row.dataset.commandIndex ?? -1)];
+      close();
+      if (command?.href) window.location.href = command.href;
+      else command?.select?.();
+    }
+
     function run() {
       if (!resultsEl || !statusEl || !hintEl) return;
+      rows = [];
+      cursor = -1;
       resultsEl.replaceChildren();
+
+      if (commandMode()) {
+        hintEl.hidden = true;
+        statusEl.hidden = false;
+        const found = matchCommands(query.replace(/^>\s*/, ''));
+        statusEl.textContent = found.length ? `${found.length} ${commandWord}` : emptyText;
+        found.forEach((command) => {
+          const row = commandRow(command, commandList.indexOf(command));
+          rows.push(row);
+          resultsEl.append(row);
+        });
+        if (rows.length) selectRow(0);
+        input?.setAttribute('aria-expanded', 'true');
+        return;
+      }
+
       if (loadError) {
         hintEl.hidden = true;
         statusEl.hidden = false;
@@ -214,9 +380,11 @@ const labels = {
       statusEl.hidden = false;
       statusEl.textContent = found.length ? `${found.length} ${resultsWord}` : emptyText;
       const parts = partsFor(query);
-      for (const entry of found) {
+      found.forEach((entry, index) => {
         const li = document.createElement('li');
         li.className = 'search-result';
+        li.setAttribute('role', 'option');
+        li.id = `wx-search-option-${index}`;
         const link = document.createElement('a');
         link.href = entry.url;
         const top = document.createElement('div');
@@ -237,8 +405,11 @@ const labels = {
         excerpt.append(renderSnippet(snippet(entry.excerpt || entry.text, query), parts));
         link.append(top, meta, excerpt);
         li.append(link);
+        rows.push(li);
         resultsEl.append(li);
-      }
+      });
+      if (rows.length) selectRow(0);
+      input?.setAttribute('aria-expanded', 'true');
     }
 
     function setFilter(filter: string) {
@@ -280,8 +451,32 @@ const labels = {
       run();
     });
 
+    input?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        selectRow(Math.min(cursor + 1, rows.length - 1));
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        selectRow(Math.max(cursor - 1, 0));
+      } else if (event.key === 'Enter' && rows.length) {
+        event.preventDefault();
+        activateRow(cursor < 0 ? 0 : cursor);
+      } else if (event.key === 'Tab' && !query.trim()) {
+        event.preventDefault();
+        input.value = '> ';
+        query = '> ';
+        run();
+      }
+    });
+
     resultsEl?.addEventListener('click', (event) => {
-      if ((event.target as Element).closest('a')) close();
+      const row = (event.target as Element).closest<HTMLLIElement>('.search-result');
+      if (!row) return;
+      if (row.querySelector('button')) {
+        activateRow(rows.indexOf(row));
+        return;
+      }
+      close();
     });
 
     dialog.addEventListener('click', (event) => {

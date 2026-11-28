@@ -6,6 +6,7 @@ import 'katex/dist/katex.min.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchDialog from '../components/SearchDialog.astro';
+import ReaderChrome from '../components/ReaderChrome.astro';
 import { getSettings } from '../lib/content';
 import { LANGS, LANG_HTML, type Lang } from '../lib/types';
 import { absoluteUrl } from '../lib/url';
@@ -130,6 +131,20 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       })();
     </script>
 
+    <script is:inline>
+      (function () {
+        try {
+          var stored = JSON.parse(localStorage.getItem('wxb-reader') || '');
+          if (stored && (stored.size === 'sm' || stored.size === 'md' || stored.size === 'lg')) {
+            document.documentElement.setAttribute('data-reader-size', stored.size);
+          }
+          if (stored && (stored.measure === 'narrow' || stored.measure === 'normal' || stored.measure === 'wide')) {
+            document.documentElement.setAttribute('data-reader-measure', stored.measure);
+          }
+        } catch (error) {}
+      })();
+    </script>
+
     {homeRedirect && (
       <script is:inline define:vars={{ lang }}>
         (function () {
@@ -165,6 +180,7 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </main>
     <Footer lang={lang} settings={settings} />
     <SearchDialog lang={lang} />
+    <ReaderChrome lang={lang} />
 
     <script>
       (() => {

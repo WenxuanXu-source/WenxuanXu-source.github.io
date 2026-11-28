@@ -1,0 +1,30 @@
+---
+import type { Lang } from '../lib/types';
+import { blogArchivePath, blogIndexPath, blogNetworkPath, blogTimelinePath } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  active: 'list' | 'archive' | 'timeline' | 'network';
+}
+
+const { lang, active } = Astro.props;
+const views = [
+  { id: 'list' as const, href: blogIndexPath(lang), label: t(lang, 'blog.title') },
+  { id: 'archive' as const, href: blogArchivePath(lang), label: t(lang, 'blog.archives') },
+  { id: 'timeline' as const, href: blogTimelinePath(lang), label: t(lang, 'blog.viewTimeline') },
+  { id: 'network' as const, href: blogNetworkPath(lang), label: t(lang, 'blog.viewNetwork') },
+];
+---
+
+<nav class="blog-views" aria-label={t(lang, 'nav.blog')}>
+  {views.map((view) => (
+    <a
+      class:list={['blog-view', view.id === active && 'is-active']}
+      href={view.href}
+      aria-current={view.id === active ? 'page' : undefined}
+    >
+      {view.label}
+    </a>
+  ))}
+</nav>

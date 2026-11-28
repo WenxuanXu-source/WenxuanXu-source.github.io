@@ -1,0 +1,150 @@
+---
+import '../styles/cite.css';
+import { getSettings } from '../lib/content';
+import { bibtexKey, buildCitations } from '../lib/cite';
+import { t } from '../lib/i18n';
+import { LANG_HTML, type Lang, type Post } from '../lib/types';
+
+interface Props {
+  post: Post;
+  ui: Lang;
+}
+
+const { post, ui } = Astro.props;
+const settings = getSettings();
+const items = buildCitations(post, settings, ui);
+const bibFile = `${bibtexKey(post, settings)}.bib`;
+const headingId = `cite-${post.slug}-title`;
+const copy = t(ui, 'cite.copy');
+const download = t(ui, 'cite.downloads');
+---
+
+<section class="cite" aria-labelledby={headingId}>
+  <h2 class="cite-heading" id={headingId}>{t(ui, 'cite.title')}</h2>
+
+  <dl class="cite-list">
+    {items.map((item) => (
+      <div class="cite-row">
+        <dt class="cite-format">
+          <span class="cite-name">{item.label}</span>
+          <span class="cite-actions">
+            <button
+              class="cite-btn"
+              type="button"
+              data-cite-copy
+              aria-label={`${copy} · ${item.label}`}
+              title={copy}
+            >
+              <svg class="cite-icon cite-icon-idle" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M15 5.5H5.5A1.5 1.5 0 0 0 4 7v9"></path></svg>
+              <svg class="cite-icon cite-icon-done" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"></path></svg>
+              <span class="cite-btn-label">{copy}</span>
+            </button>
+            {item.id === 'bibtex' && (
+              <button
+                class="cite-btn"
+                type="button"
+                data-cite-download={bibFile}
+                aria-label={`${download} · ${item.label}`}
+                title={download}
+              >
+                <svg class="cite-icon cite-icon-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.2-4.2M12 15l-4.2-4.2M5 19.5h14"></path></svg>
+                <svg class="cite-icon cite-icon-done" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"></path></svg>
+                <span class="cite-btn-label">{download}</span>
+              </button>
+            )}
+          </span>
+        </dt>
+        {item.id === 'bibtex' ? (
+          <dd class="cite-value">
+            <pre class="cite-pre" data-cite-text lang={LANG_HTML[post.language]} tabindex="0">{item.text}</pre>
+          </dd>
+        ) : (
+          <dd class="cite-value">
+            <code class="cite-text" data-cite-text lang={LANG_HTML[post.language]}>{item.text}</code>
+          </dd>
+        )}
+      </div>
+    ))}
+  </dl>
+
+  <p class="cite-status" data-cite-status role="status" aria-live="polite"></p>
+</section>
+
+<script>
+  function rowValue(button: Element): HTMLElement | null {
+    const row = button.closest<HTMLElement>('.cite-row');
+    return row?.querySelector<HTMLElement>('[data-cite-text]') ?? null;
+  }
+
+  async function copyText(text: string, source: HTMLElement): Promise<boolean> {
+    if (window.isSecureContext && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        /* Permission denied or no focus: fall through to the selection path. */
+      }
+    }
+    // Insecure origins (GitHub Pages over http) and older Safari have no async
+    // clipboard: select the range so execCommand, or the keyboard, can copy it.
+    const selection = window.getSelection();
+    if (selection) {
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('.cite').forEach((box) => {
+    const status = box.querySelector<HTMLElement>('[data-cite-status]');
+    let statusTimer = 0;
+
+    const report = (message: string) => {
+      if (status) status.textContent = message;
+      window.clearTimeout(statusTimer);
+      statusTimer = window.setTimeout(() => {
+        if (status) status.textContent = '';
+      }, 2400);
+    };
+
+    box.querySelectorAll<HTMLButtonElement>('[data-cite-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const target = rowValue(button);
+        if (!target) return;
+        const copied = await copyText(target.textContent ?? '', target);
+        button.setAttribute('data-cite-state', copied ? 'copied' : 'selected');
+        report(button.getAttribute('aria-label') ?? '');
+        window.setTimeout(() => button.removeAttribute('data-cite-state'), 2400);
+      });
+    });
+
+    box.querySelectorAll<HTMLButtonElement>('[data-cite-download]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = rowValue(button);
+        const text = `${target?.textContent ?? ''}\n`;
+        const filename = button.dataset.citeDownload || 'citation.bib';
+        try {
+          const link = document.createElement('a');
+          const href = URL.createObjectURL(new Blob([text], { type: 'application/x-bibtex;charset=utf-8' }));
+          link.href = href;
+          link.download = filename;
+          link.hidden = true;
+          document.body.append(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+        } catch {
+          window.location.href = `data:application/x-bibtex;charset=utf-8,${encodeURIComponent(text)}`;
+        }
+      });
+    });
+
+    box.setAttribute('data-cite-ready', 'yes');
+  });
+</script>

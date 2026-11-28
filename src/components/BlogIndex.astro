@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogViews from '../components/BlogViews.astro';
 import PostRow from '../components/PostRow.astro';
 import { getArchives, getPublicPosts, getSettings } from '../lib/content';
 import { LANG_LABEL, LANGS, type Lang } from '../lib/types';
-import { absoluteUrl, blogArchivePath, blogIndexPath } from '../lib/url';
+import { absoluteUrl, blogIndexPath } from '../lib/url';
 import { t } from '../lib/i18n';
 
 interface Props {
@@ -49,6 +50,7 @@ const jsonLd = {
   </header>
 
   <div class="container" data-blog-app>
+    <BlogViews lang={lang} active="list" />
     <div class="blog-toolbar">
       <div class="group" role="group" aria-label={t(lang, 'blog.filterLanguage')}>
         <span class="filter-label">{t(lang, 'blog.filterLanguage')}</span>
@@ -61,7 +63,6 @@ const jsonLd = {
           </button>
         ))}
       </div>
-      <a class="section-more" href={blogArchivePath(lang)}>{t(lang, 'blog.archives')} →</a>
     </div>
 
     {archives.length === 0 && <p class="empty-state">{t(lang, 'blog.noPosts')}</p>}

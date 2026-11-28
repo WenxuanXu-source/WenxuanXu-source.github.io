@@ -1,0 +1,162 @@
+---
+import '../styles/insights.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogViews from './BlogViews.astro';
+import { getCollections, getPublicPosts, getTags } from '../lib/content';
+import { buildNetwork } from '../lib/corpus';
+import { t } from '../lib/i18n';
+import { LANG_SHORT, type Lang } from '../lib/types';
+import { absoluteUrl, blogIndexPath, blogNetworkPath } from '../lib/url';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const posts = getPublicPosts();
+const network = buildNetwork(posts, getTags(), getCollections());
+const path = blogNetworkPath(lang);
+const alternates = { en: '/blog/network/', zh: '/zh/blog/network/', ja: '/ja/blog/network/' } as const;
+
+const position = new Map(network.nodes.map((node) => [node.id, node]));
+const legend = [
+  { kind: 'essay', label: t(lang, 'network.essay') },
+  { kind: 'tag', label: t(lang, 'network.tag') },
+  { kind: 'collection', label: t(lang, 'network.collection') },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: t(lang, 'network.title'),
+  url: absoluteUrl(path),
+  inLanguage: lang === 'zh' ? 'zh-Hant' : lang,
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(lang, 'network.title')}
+  description={t(lang, 'network.intro')}
+  path={path}
+  alternates={alternates}
+  active="blog"
+  jsonLd={jsonLd}
+>
+  <header class="page-head container">
+    <p class="page-kicker"><a href={blogIndexPath(lang)}>{t(lang, 'nav.blog')}</a></p>
+    <h1 class="page-title">{t(lang, 'network.title')}</h1>
+    <p class="page-intro">{t(lang, 'network.intro')}</p>
+  </header>
+
+  <div class="container">
+    <BlogViews lang={lang} active="network" />
+  </div>
+
+  {network.nodes.length === 0 && <p class="empty-state container">{t(lang, 'blog.noPosts')}</p>}
+
+  {network.nodes.length > 0 && (
+    <div class="container network" data-network>
+      <div class="net-figure">
+        <svg
+          class:list={['net-svg', network.nodes.length > 24 && 'is-dense']}
+          viewBox="-7 -7 114 114"
+          role="img"
+          aria-label={t(lang, 'network.intro')}
+        >
+          <g class="net-links">
+            {network.links.map((link, index) => {
+              const a = position.get(link.source);
+              const b = position.get(link.target);
+              if (!a || !b) return null;
+              return (
+                <line
+                  class="net-link"
+                  data-link={index}
+                  data-source={link.source}
+                  data-target={link.target}
+                  x1={a.x.toFixed(2)}
+                  y1={a.y.toFixed(2)}
+                  x2={b.x.toFixed(2)}
+                  y2={b.y.toFixed(2)}
+                  stroke-width={(0.14 + link.weight * 0.09).toFixed(2)}
+                />
+              );
+            })}
+          </g>
+          <g class="net-nodes">
+            {network.nodes.map((node) => (
+              <g class={`net-node is-${node.kind}`} data-id={node.id}>
+                {node.kind === 'essay' ? (
+                  <a href={node.href}>
+                    <circle class="net-dot" cx={node.x.toFixed(2)} cy={node.y.toFixed(2)} r={node.r.toFixed(2)} />
+                    <title>{node.label}</title>
+                  </a>
+                ) : (
+                  <circle class="net-dot" cx={node.x.toFixed(2)} cy={node.y.toFixed(2)} r={node.r.toFixed(2)} />
+                )}
+                <text class="net-label" x={node.x.toFixed(2)} y={(node.y - node.r - 1.8).toFixed(2)}>
+                  {node.kind === 'tag' ? `#${node.label}` : node.label}
+                </text>
+                {node.kind === 'essay' && node.lang && node.lang !== lang && (
+                  <text class="net-flag" x={node.x.toFixed(2)} y={(node.y + node.r + 3.4).toFixed(2)}>
+                    {LANG_SHORT[node.lang]}
+                  </text>
+                )}
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+
+      <p class="net-hint">{t(lang, 'network.hint')}</p>
+
+      <ul class="net-legend">
+        {legend.map((item) => (
+          <li><span class:list={['swatch', `is-${item.kind}`]}></span>{item.label}</li>
+        ))}
+      </ul>
+    </div>
+  )}
+</BaseLayout>
+
+<script>
+  (() => {
+    const container = document.querySelector<HTMLElement>('[data-network]');
+    const canvas = container?.querySelector<SVGSVGElement>('.net-svg');
+    if (!container || !canvas) return;
+
+    const nodes = Array.from(container.querySelectorAll<SVGElement>('[data-id]'));
+    const links = Array.from(canvas.querySelectorAll<SVGLineElement>('.net-link'));
+    const neighbours = new Map<string, Set<string>>();
+    for (const node of nodes) neighbours.set(node.dataset.id as string, new Set([node.dataset.id as string]));
+    for (const link of links) {
+      neighbours.get(link.dataset.source as string)?.add(link.dataset.target as string);
+      neighbours.get(link.dataset.target as string)?.add(link.dataset.source as string);
+    }
+
+    const clear = () => {
+      container.classList.remove('has-focus');
+      canvas.classList.remove('is-focused');
+      for (const node of nodes) node.classList.remove('is-near');
+      for (const link of links) link.classList.remove('is-near');
+    };
+
+    const focus = (id: string) => {
+      const near = neighbours.get(id) ?? new Set([id]);
+      container.classList.add('has-focus');
+      canvas.classList.add('is-focused');
+      for (const node of nodes) node.classList.toggle('is-near', near.has(node.dataset.id as string));
+      for (const link of links) {
+        link.classList.toggle('is-near', link.dataset.source === id || link.dataset.target === id);
+      }
+    };
+
+    for (const node of nodes) {
+      node.addEventListener('pointerenter', () => focus(node.dataset.id as string));
+      node.addEventListener('focusin', () => focus(node.dataset.id as string));
+      node.addEventListener('focusout', clear);
+    }
+    container.addEventListener('pointerleave', clear);
+  })();
+</script>

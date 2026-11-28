@@ -48,6 +48,14 @@ export function blogArchivePath(lang: Lang): string {
   return langPath(lang, '/blog/archive/');
 }
 
+export function blogTimelinePath(lang: Lang): string {
+  return langPath(lang, '/blog/timeline/');
+}
+
+export function blogNetworkPath(lang: Lang): string {
+  return langPath(lang, '/blog/network/');
+}
+
 function toDate(value: string): Date {
   if (!value) return new Date(Number.NaN);
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : new Date(value);

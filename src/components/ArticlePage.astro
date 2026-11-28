@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CitationBox from './CitationBox.astro';
+import Marginalia from './Marginalia.astro';
 import { getAdjacentPosts, getCollections, getRelatedPosts, getSettings } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown';
 import { LANG_HTML, LANG_LABEL, LANG_SHORT, type Lang, type Post } from '../lib/types';
@@ -148,6 +150,10 @@ const jsonLd = [
           </div>
         </div>
       )}
+
+      <CitationBox post={post} ui={ui} />
+
+      <Marginalia lang={ui} slug={post.slug} title={post.title} />
 
       <nav class="article-nav" aria-label={t(ui, 'nav.blog')}>
         {adjacent.newer ? (

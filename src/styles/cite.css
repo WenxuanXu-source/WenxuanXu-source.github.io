@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Bibliographic citation block — scoped to .cite
+   ========================================================================== */
+
+.cite {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  margin: 3.5rem 0 0;
+  padding: 1.4rem clamp(1rem, 3vw, 1.6rem) 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-2) 55%, transparent);
+}
+
+.cite *,
+.cite *::before,
+.cite *::after {
+  box-sizing: inherit;
+}
+
+.cite-heading {
+  margin: 0 0 1.2rem;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.cite-list {
+  display: grid;
+  gap: 1.3rem;
+  margin: 0;
+}
+
+.cite-row {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.cite-format {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  min-width: 0;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cite-name {
+  color: var(--accent-2);
+}
+
+.cite-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* With scripting off the block stays a readable, selectable reference list. */
+.cite:not([data-cite-ready]) .cite-actions {
+  display: none;
+}
+
+.cite-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.cite-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-strong);
+}
+
+.cite-icon {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cite-icon-done {
+  display: none;
+  color: var(--emphasis);
+}
+
+.cite-btn[data-cite-state="copied"] .cite-icon-idle {
+  display: none;
+}
+
+.cite-btn[data-cite-state="copied"] .cite-icon-done {
+  display: block;
+}
+
+/* No clipboard access: the text is selected instead, so flag it in the accent. */
+.cite-btn[data-cite-state="selected"] {
+  border-color: var(--emphasis);
+  color: var(--text-strong);
+}
+
+.cite-value {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.cite-text {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-family: var(--font-latin);
+  font-size: 0.84rem;
+  line-height: 1.72;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cite-text[lang="zh-Hant"] {
+  font-family: var(--font-cjk-tc);
+}
+
+.cite-text[lang="ja"] {
+  font-family: var(--font-cjk-ja);
+}
+
+.cite-pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.65;
+  white-space: pre;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  tab-size: 2;
+}
+
+.cite-pre:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Live region for copy feedback: off-screen, but never display:none. */
+.cite-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+@media (max-width: 700px) {
+  .cite {
+    margin-top: 2.8rem;
+  }
+
+  .cite-text,
+  .cite-pre {
+    font-size: 0.74rem;
+  }
+}
+
+@media print {
+  .cite {
+    margin-top: 2rem;
+    border-color: var(--line-strong);
+    background: transparent;
+  }
+
+  .cite-actions,
+  .cite-status {
+    display: none;
+  }
+
+  .cite-pre {
+    white-space: pre-wrap;
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--text);
+  }
+}

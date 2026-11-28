@@ -1,0 +1,417 @@
+/* Blog sub-views: timeline, network, corpus metrics. ----------------------
+   Everything is keyed off the design tokens in global.css, so both themes and
+   the CJK font stacks carry over without another word. */
+
+/* ---------- View switcher ---------- */
+
+.blog-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.15rem;
+  padding: 1.1rem 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.blog-view {
+  position: relative;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  padding-bottom: 0.15rem;
+}
+
+.blog-view:hover {
+  color: var(--text);
+}
+
+.blog-view.is-active {
+  color: var(--accent-2);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.55em;
+}
+
+.blog-views + .blog-toolbar {
+  border-top: 0;
+  padding-top: 1rem;
+}
+
+/* ---------- Corpus metrics ---------- */
+
+.metrics {
+  padding-top: 2.4rem;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.metric {
+  padding: 1.05rem 1.15rem 1.15rem;
+  background: var(--bg-2);
+}
+
+.metric dt {
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.metric dd {
+  margin: 0.45rem 0 0;
+}
+
+.metric-value {
+  font-size: 1.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.metric-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 2.2rem;
+  padding: 2rem 0 0.6rem;
+}
+
+.metric-col h3 {
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-weight: 500;
+  margin-bottom: 0.9rem;
+}
+
+.dist {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dist li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.dist-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dist-track {
+  display: block;
+  height: 3px;
+  background: var(--line);
+}
+
+.dist-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+
+.dist-num {
+  font-size: 0.7rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+/* ---------- Timeline ---------- */
+
+.timeline {
+  padding-top: 1.2rem;
+}
+
+.tl-year {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 2rem;
+  padding: 2.2rem 0 0.4rem;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 6rem;
+}
+
+.tl-year-title {
+  font-size: 2.1rem;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.tl-year-meta {
+  margin: 0.5rem 0 0.7rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.tl-bar {
+  display: block;
+  height: 2px;
+  width: var(--w, 0%);
+  min-width: 2px;
+  background: linear-gradient(90deg, var(--emphasis), transparent);
+}
+
+.tl-month + .tl-month {
+  margin-top: 1.5rem;
+}
+
+.tl-month-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 0.7rem;
+}
+
+.tl-list {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tl-item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1.2rem;
+  padding: 0.6rem 0.75rem;
+  border-left: 1px solid var(--line);
+}
+
+.tl-item::before {
+  content: "";
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 1px;
+  width: var(--w, 0%);
+  background: var(--accent-soft);
+}
+
+.tl-item:hover {
+  border-left-color: var(--accent);
+}
+
+.tl-link {
+  font-size: 1.02rem;
+  line-height: 1.4;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tl-link:hover {
+  color: var(--accent-2);
+}
+
+.tl-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Network ---------- */
+
+.network {
+  padding-top: 0.6rem;
+}
+
+.net-figure {
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 2rem,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 2rem 100%,
+    var(--bg-2);
+  padding: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.net-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  overflow: visible;
+}
+
+.net-link {
+  stroke: var(--accent);
+  opacity: 0.32;
+  transition: opacity 0.25s var(--ease), stroke 0.25s var(--ease);
+}
+
+.net-svg.is-focused .net-link {
+  opacity: 0.07;
+}
+
+.net-svg.is-focused .net-link.is-near {
+  opacity: 0.8;
+  stroke: var(--emphasis);
+}
+
+.net-node circle {
+  fill: var(--accent-2);
+  stroke: var(--bg);
+  stroke-width: 0.35;
+  transition: fill 0.2s var(--ease), opacity 0.25s var(--ease);
+}
+
+.net-node.is-tag circle {
+  fill: var(--emphasis);
+}
+
+.net-node.is-collection circle {
+  fill: var(--text-strong);
+}
+
+.net-node a:focus-visible {
+  outline: 1px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.net-svg.is-focused .net-node {
+  opacity: 0.22;
+}
+
+.net-svg.is-focused .net-node.is-near {
+  opacity: 1;
+}
+
+.net-label {
+  font-family: var(--font-mono);
+  font-size: 2.1px;
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+  fill: var(--muted);
+  pointer-events: none;
+  transition: fill 0.2s var(--ease);
+}
+
+.net-node.is-essay .net-label {
+  fill: var(--text);
+}
+
+.net-svg.is-focused .net-node.is-near .net-label {
+  fill: var(--accent-2);
+}
+
+.net-flag {
+  font-family: var(--font-mono);
+  font-size: 1.8px;
+  text-anchor: middle;
+  fill: var(--faint);
+  pointer-events: none;
+}
+
+/* Past about two dozen nodes the labels collide, so a dense map stays quiet
+   until the pointer or keyboard reaches a node. */
+.net-svg.is-dense .net-node.is-essay .net-label {
+  opacity: 0;
+}
+
+.net-svg.is-dense .net-node.is-near .net-label {
+  opacity: 1;
+}
+
+.net-hint {
+  margin: 1rem 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.net-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.net-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-2);
+}
+
+.swatch.is-tag {
+  background: var(--emphasis);
+}
+
+.swatch.is-collection {
+  background: var(--text-strong);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+  .tl-year,
+  .dist li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .tl-year {
+    gap: 1rem;
+  }
+
+  .dist li {
+    grid-template-columns: minmax(0, 1fr) 5rem 2.2rem;
+  }
+
+  .metric-value {
+    font-size: 1.45rem;
+  }
+
+  .net-label {
+    font-size: 2.6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .net-link,
+  .net-node,
+  .net-node circle,
+  .net-label {
+    transition: none;
+  }
+}

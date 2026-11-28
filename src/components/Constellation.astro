@@ -1,0 +1,462 @@
+---
+import '../styles/constellation.css';
+
+interface Props {
+  /** Layout seed. The same string always draws the same pattern. */
+  seed?: string;
+  /** Number of nodes, clamped to 8–64. */
+  count?: number;
+  /** Extra classes for the wrapper, e.g. "constellation--quiet". */
+  class?: string;
+}
+
+const { seed = 'wenxuanxu-constellation', count = 34, class: className } = Astro.props;
+const seedText = String(seed);
+const nodeCount = Math.max(8, Math.min(64, Math.round(Number(count)) || 34));
+
+/* The tiniest possible seeded PRNG: FNV-1a string hash into mulberry32.
+   No dependencies, no network, fully deterministic across builds. */
+function hashText(text: string): number {
+  let hash = 2166136261 >>> 0;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return hash >>> 0;
+}
+
+function makeRandom(seedValue: number): () => number {
+  let state = seedValue >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function clamp01(value: number): number {
+  return value < 0 ? 0 : value > 1 ? 1 : value;
+}
+
+function round(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/* Static stand-in for the animated canvas: a coarse read of the same seed,
+   used only when 2D canvas is unavailable or scripting is off. */
+const FIELD_WIDTH = 100;
+const FIELD_HEIGHT = 60;
+const LINK_DISTANCE = 19;
+const random = makeRandom(hashText(`${seedText}|static`));
+
+const clusters = [
+  { x: 0.66, y: 0.2 },
+  { x: 0.84, y: 0.66 },
+  { x: 0.34, y: 0.78 },
+];
+
+const fallbackStars = Array.from({ length: Math.min(18, nodeCount) }, (_, index) => {
+  const cluster = clusters[index % clusters.length];
+  const clustered = random() < 0.62;
+  const rawX = clustered ? cluster.x + (random() - 0.5) * 0.24 : 0.03 + random() * 0.94;
+  const rawY = clustered ? cluster.y + (random() - 0.5) * 0.28 : 0.03 + random() * 0.94;
+  const highlight = random() < 0.22;
+  return {
+    x: round(clamp01(rawX) * (FIELD_WIDTH - 3) + 1.5),
+    y: round(clamp01(rawY) * (FIELD_HEIGHT - 3) + 1.5),
+    /* Field units, not pixels: the viewBox is stretched over the parent, so
+       these stay pinpricks (about 0.7–1.8 CSS px) at hero sizes. */
+    radius: round(highlight ? 0.14 : 0.05 + random() * 0.05),
+    highlight,
+  };
+});
+
+/* Same rule as the canvas: closest pairs first, a few links per node, so the
+   static picture matches the moving one. stroke-opacity multiplies with the
+   element opacity the stylesheet sets from the theme, keeping one knob for
+   contrast. */
+const candidates: Array<{ a: number; b: number; strength: number }> = [];
+for (let a = 0; a < fallbackStars.length; a += 1) {
+  for (let b = a + 1; b < fallbackStars.length; b += 1) {
+    const distance = Math.hypot(fallbackStars[a].x - fallbackStars[b].x, fallbackStars[a].y - fallbackStars[b].y);
+    if (distance > LINK_DISTANCE) continue;
+    const falloff = 1 - distance / LINK_DISTANCE;
+    candidates.push({ a, b, strength: falloff * falloff });
+  }
+}
+candidates.sort((one, other) => other.strength - one.strength);
+
+const degree: number[] = new Array(fallbackStars.length).fill(0);
+const linkBudget = Math.round(fallbackStars.length * 1.5);
+const fallbackLinks: Array<{ x1: number; y1: number; x2: number; y2: number; strength: number }> = [];
+for (const pair of candidates) {
+  if (fallbackLinks.length >= linkBudget) break;
+  if (degree[pair.a] >= 3 || degree[pair.b] >= 3) continue;
+  degree[pair.a] += 1;
+  degree[pair.b] += 1;
+  fallbackLinks.push({
+    x1: fallbackStars[pair.a].x,
+    y1: fallbackStars[pair.a].y,
+    x2: fallbackStars[pair.b].x,
+    y2: fallbackStars[pair.b].y,
+    strength: round(0.35 + pair.strength * 0.65),
+  });
+}
+---
+
+<div
+  class:list={['constellation', className]}
+  data-constellation
+  data-seed={seedText}
+  data-count={nodeCount}
+  aria-hidden="true"
+>
+  <canvas class="constellation__canvas"></canvas>
+  <svg
+    class="constellation__fallback"
+    viewBox={`0 0 ${FIELD_WIDTH} ${FIELD_HEIGHT}`}
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <g>
+      {fallbackLinks.map((link) => (
+        <line
+          class="is-link"
+          x1={link.x1}
+          y1={link.y1}
+          x2={link.x2}
+          y2={link.y2}
+          stroke-opacity={link.strength}
+          vector-effect="non-scaling-stroke"
+        />
+      ))}
+    </g>
+    <g>
+      {fallbackStars.map((star) => (
+        <circle
+          class={star.highlight ? 'is-star is-star-highlight' : 'is-star'}
+          cx={star.x}
+          cy={star.y}
+          r={star.radius}
+        />
+      ))}
+    </g>
+  </svg>
+</div>
+
+<script>
+  type Star = {
+    x: number;
+    y: number;
+    ampX: number;
+    ampY: number;
+    speedX: number;
+    speedY: number;
+    phaseX: number;
+    phaseY: number;
+    radius: number;
+    highlight: boolean;
+    beacon: boolean;
+  };
+
+  const TAU = Math.PI * 2;
+  const FRAME_MS = 40; /* ~25fps: the drift is far slower than that anyway. */
+  const LINK_LIMIT = 0.17; /* pair distance, as a fraction of the diagonal */
+  const MAX_LINKS = 3; /* links per node: nearest neighbours, never a hairball */
+  const LINK_FACTOR = 1.5; /* total links stay near 1.5 x nodes, at any size */
+  const MIN_LINK_STRENGTH = 0.004; /* below this the stroke is not worth pixels */
+  const MAX_DPR = 2;
+  /* Safety ceilings: whatever the stylesheet asks for, never paint brighter than
+     this. Even at the ceiling, the worst-case pixel (a node straight under a
+     glyph) keeps --text and --muted above 4.5:1 in both themes. */
+  const CEILINGS = { node: 0.22, highlight: 0.16, link: 0.12, halo: 0.09 };
+
+  function hashText(text: string): number {
+    let hash = 2166136261 >>> 0;
+    for (let index = 0; index < text.length; index += 1) {
+      hash ^= text.charCodeAt(index);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return hash >>> 0;
+  }
+
+  function makeRandom(seedValue: number): () => number {
+    let state = seedValue >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) | 0;
+      let value = Math.imul(state ^ (state >>> 15), 1 | state);
+      value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function clamp01(value: number): number {
+    return value < 0 ? 0 : value > 1 ? 1 : value;
+  }
+
+  function buildStars(seedText: string, count: number): Star[] {
+    const random = makeRandom(hashText(seedText));
+    const clusters = [
+      { x: 0.6 + random() * 0.32, y: 0.08 + random() * 0.24 },
+      { x: 0.68 + random() * 0.28, y: 0.46 + random() * 0.36 },
+      { x: 0.26 + random() * 0.26, y: 0.6 + random() * 0.28 },
+    ];
+
+    return Array.from({ length: count }, (_, index) => {
+      const clustered = random() < 0.62;
+      const cluster = clusters[index % clusters.length];
+      const rawX = clustered ? cluster.x + (random() + random() - 1) * 0.15 : 0.03 + random() * 0.94;
+      const rawY = clustered ? cluster.y + (random() + random() - 1) * 0.13 : 0.03 + random() * 0.94;
+      const highlight = random() < 0.22;
+      const beacon = !highlight && random() < 0.13;
+      return {
+        x: clamp01(rawX) * 0.96 + 0.02,
+        y: clamp01(rawY) * 0.94 + 0.03,
+        ampX: 0.004 + random() * 0.014,
+        ampY: 0.004 + random() * 0.014,
+        speedX: 0.024 + random() * 0.05,
+        speedY: 0.024 + random() * 0.05,
+        phaseX: random() * TAU,
+        phaseY: random() * TAU,
+        radius: highlight ? 1.5 + random() * 1.1 : 0.7 + random() * 1.2,
+        highlight,
+        beacon,
+      };
+    });
+  }
+
+  /* Theme colours are never hardcoded: each token is read from the cascade and
+     rasterised through a detached 1x1 canvas (never added to the document), so
+     any valid CSS colour resolves to numbers with no parsing and no requests. */
+  function createColorResolver() {
+    const probe = document.createElement('canvas');
+    probe.width = 1;
+    probe.height = 1;
+    const context = probe.getContext('2d', { willReadFrequently: true });
+    return (value: string): string | null => {
+      const token = value.trim();
+      if (!context || !token) return null;
+      try {
+        context.globalAlpha = 1;
+        context.fillStyle = '#010203';
+        context.fillStyle = token;
+        context.clearRect(0, 0, 1, 1);
+        context.fillRect(0, 0, 1, 1);
+        const pixel = context.getImageData(0, 0, 1, 1).data;
+        if (pixel[3] === 0 || (pixel[0] === 1 && pixel[1] === 2 && pixel[2] === 3)) return null;
+        return `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
+      } catch {
+        return null;
+      }
+    };
+  }
+
+  function readAlpha(styles: CSSStyleDeclaration, name: string, ceiling: number, fallback: number): number {
+    const parsed = Number.parseFloat(styles.getPropertyValue(name));
+    if (!Number.isFinite(parsed)) return Math.min(ceiling, fallback);
+    return Math.max(0, Math.min(ceiling, parsed));
+  }
+
+  function start(wrapper: HTMLElement, canvas: HTMLCanvasElement, context: CanvasRenderingContext2D) {
+    const resolveColor = createColorResolver();
+    const stars = buildStars(wrapper.dataset.seed || 'constellation', Math.max(8, Number(wrapper.dataset.count) || 34));
+    const reduceMotion = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+    let width = 0;
+    let height = 0;
+    let ratio = 1;
+    let clock = 0;
+    let last = 0;
+    let frame = 0;
+    let onScreen = typeof IntersectionObserver !== 'function';
+    let colors: { accent: string; emphasis: string } | null = null;
+    const alphas = { node: 0.16, highlight: 0.11, link: 0.08, halo: 0.05 };
+
+    function syncColors() {
+      const styles = getComputedStyle(wrapper);
+      const accent = resolveColor(styles.getPropertyValue('--accent'));
+      const emphasis = resolveColor(styles.getPropertyValue('--emphasis'));
+      if (!accent || !emphasis) {
+        /* No resolvable theme colour: stay invisible rather than guess one. */
+        colors = null;
+        return;
+      }
+      colors = { accent, emphasis };
+      alphas.node = readAlpha(styles, '--constellation-node-alpha', CEILINGS.node, 0.16);
+      alphas.highlight = readAlpha(styles, '--constellation-highlight-alpha', CEILINGS.highlight, 0.11);
+      alphas.link = readAlpha(styles, '--constellation-link-alpha', CEILINGS.link, 0.08);
+      alphas.halo = readAlpha(styles, '--constellation-halo-alpha', CEILINGS.halo, 0.05);
+    }
+
+    function resize() {
+      ratio = Math.max(1, Math.min(window.devicePixelRatio || 1, MAX_DPR));
+      const rect = wrapper.getBoundingClientRect();
+      width = Math.max(0, Math.round(rect.width));
+      height = Math.max(0, Math.round(rect.height));
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      paint();
+    }
+
+    function positions(): Array<{ star: Star; x: number; y: number }> {
+      const seconds = clock / 1000;
+      return stars.map((star) => ({
+        star,
+        x: (star.x + Math.sin(seconds * star.speedX + star.phaseX) * star.ampX) * width,
+        y: (star.y + Math.cos(seconds * star.speedY + star.phaseY) * star.ampY) * height,
+      }));
+    }
+
+    function paint() {
+      if (!colors || width < 2 || height < 2) return;
+      const dots = positions();
+      context.clearRect(0, 0, width, height);
+
+      /* Links: strongest (closest) pairs first, each node allowed a few only, so
+         the web reads as a citation network rather than a hairball — and stays
+         the same weight whatever the viewport does to the raw distances. */
+      const reach = Math.hypot(width, height) * LINK_LIMIT;
+      const pairs: Array<{ a: number; b: number; strength: number }> = [];
+      for (let a = 0; a < dots.length; a += 1) {
+        for (let b = a + 1; b < dots.length; b += 1) {
+          const distance = Math.hypot(dots[a].x - dots[b].x, dots[a].y - dots[b].y);
+          if (distance > reach) continue;
+          const falloff = 1 - distance / reach;
+          pairs.push({ a, b, strength: falloff * falloff });
+        }
+      }
+      pairs.sort((one, other) => other.strength - one.strength);
+
+      const degree: number[] = new Array(dots.length).fill(0);
+      const linkBudget = Math.round(dots.length * LINK_FACTOR);
+      let drawn = 0;
+      context.lineWidth = 0.6;
+      context.strokeStyle = colors.accent;
+      for (const pair of pairs) {
+        if (drawn >= linkBudget) break;
+        if (degree[pair.a] >= MAX_LINKS || degree[pair.b] >= MAX_LINKS) continue;
+        const strength = alphas.link * pair.strength;
+        if (strength < MIN_LINK_STRENGTH) continue;
+        degree[pair.a] += 1;
+        degree[pair.b] += 1;
+        drawn += 1;
+        context.globalAlpha = strength;
+        context.beginPath();
+        context.moveTo(dots[pair.a].x, dots[pair.a].y);
+        context.lineTo(dots[pair.b].x, dots[pair.b].y);
+        context.stroke();
+      }
+
+      for (const dot of dots) {
+        const tone = dot.star.highlight ? colors.emphasis : colors.accent;
+        context.fillStyle = tone;
+        if (dot.star.beacon) {
+          context.globalAlpha = alphas.halo;
+          context.beginPath();
+          context.arc(dot.x, dot.y, Math.max(3.5, dot.star.radius * 3.1), 0, TAU);
+          context.fill();
+        }
+        const shimmer = 0.86 + Math.sin(clock / 1400 + dot.star.phaseX) * 0.14;
+        context.globalAlpha = (dot.star.highlight ? alphas.highlight : alphas.node) * shimmer;
+        context.beginPath();
+        context.arc(dot.x, dot.y, dot.star.radius, 0, TAU);
+        context.fill();
+      }
+      context.globalAlpha = 1;
+    }
+
+    function running() {
+      return !document.hidden && onScreen && !(reduceMotion && reduceMotion.matches);
+    }
+
+    function tick(now: number) {
+      frame = requestAnimationFrame(tick);
+      if (now - last < FRAME_MS) return;
+      clock += Math.min(now - last, 200);
+      last = now;
+      paint();
+    }
+
+    function evaluate() {
+      if (running()) {
+        if (!frame) {
+          last = performance.now();
+          frame = requestAnimationFrame(tick);
+        }
+        return;
+      }
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      /* Reduced motion wants exactly one frame; a paused layer keeps the one
+         it already has. Either way, nothing paints while hidden or off-screen. */
+      if (!document.hidden && onScreen) paint();
+    }
+
+    syncColors();
+    resize();
+    evaluate();
+
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => resize()).observe(wrapper);
+    } else {
+      window.addEventListener('resize', resize);
+    }
+
+    if (typeof IntersectionObserver === 'function') {
+      new IntersectionObserver((entries) => {
+        for (const entry of entries) onScreen = entry.isIntersecting;
+        evaluate();
+      }, { threshold: 0 }).observe(wrapper);
+    }
+
+    document.addEventListener('visibilitychange', evaluate);
+
+    new MutationObserver(() => {
+      syncColors();
+      paint();
+    }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+
+    if (reduceMotion && typeof reduceMotion.addEventListener === 'function') {
+      reduceMotion.addEventListener('change', evaluate);
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    });
+  }
+
+  function init() {
+    const wrappers = document.querySelectorAll<HTMLElement>('[data-constellation]');
+    if (!wrappers.length) return;
+
+    for (const wrapper of wrappers) {
+      const canvas = wrapper.querySelector<HTMLCanvasElement>('canvas');
+      const context = canvas && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
+      if (!canvas || !context) {
+        wrapper.dataset.canvas = 'fallback';
+        continue;
+      }
+      wrapper.dataset.canvas = 'ready';
+      try {
+        start(wrapper, canvas, context);
+      } catch {
+        /* Decoration must never break the page: fall back to the static SVG. */
+        wrapper.dataset.canvas = 'fallback';
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+</script>
