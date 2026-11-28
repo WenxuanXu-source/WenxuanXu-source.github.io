@@ -191,6 +191,9 @@ for (const lang of LANGS) {
   const statement = readJSON(`statement/${lang}.json`);
   if (statement && !statement.title) error(`statement/${lang}.json: title is required.`);
 
+  const recent = readJSON(`recent-research/${lang}.json`);
+  if (recent && !recent.title) error(`recent-research/${lang}.json: title is required.`);
+
   const resources = readJSON(`resources/${lang}.json`);
   if (resources) {
     const categoryIds = new Set();

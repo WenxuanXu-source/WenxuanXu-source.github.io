@@ -1,10 +1,10 @@
 import type { APIRoute } from 'astro';
 import {
-  getCV, getHome, getPublicPosts, getResources, getStatement,
+  getCV, getHome, getPublicPosts, getRecentResearch, getResources, getStatement,
 } from '../lib/content';
 import { markdownToText } from '../lib/markdown';
 import { LANGS, type Lang, type SearchEntry } from '../lib/types';
-import { postUrl, sectionUrl } from '../lib/url';
+import { postUrl, recentResearchPath, sectionUrl } from '../lib/url';
 import { t } from '../lib/i18n';
 
 function compact(...values: string[]): string {
@@ -62,6 +62,16 @@ export const GET: APIRoute = () => {
       category: 'statement',
       excerpt: statement.intro || markdownToText(statement.body).slice(0, 160),
       text: compact(statement.intro, markdownToText(statement.body)),
+    });
+
+    const recent = getRecentResearch(lang);
+    entries.push({
+      title: recent.title,
+      url: recentResearchPath(lang),
+      lang,
+      category: 'statement',
+      excerpt: recent.intro || markdownToText(recent.body).slice(0, 160),
+      text: compact(recent.intro, markdownToText(recent.body)),
     });
 
     const resources = getResources(lang);

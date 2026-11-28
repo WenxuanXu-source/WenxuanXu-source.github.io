@@ -206,23 +206,39 @@ export default function PostEditor({ kind, param }: Props) {
 
       await ensureTagsRegistered(finalMeta.tags);
 
+      const previousSlug = originalSlug;
+      const previousSha = fileSha;
       const path = `content/posts/${finalMeta.slug}.md`;
-      const sha = originalSlug && originalSlug === finalMeta.slug ? fileSha || undefined : undefined;
-      await commitText(path, serializePost(finalMeta, body), `${originalSlug ? 'Update' : 'Publish'} post: ${finalMeta.title}`, sha);
+      const sha = previousSlug && previousSlug === finalMeta.slug ? previousSha || undefined : undefined;
+      const nextSha = await commitText(path, serializePost(finalMeta, body), `${previousSlug ? 'Update' : 'Publish'} post: ${finalMeta.title}`, sha);
 
-      if (originalSlug && originalSlug !== finalMeta.slug && fileSha) {
+      fileShaRef.current = nextSha;
+      setFileSha(nextSha);
+      originalSlugRef.current = finalMeta.slug;
+      setOriginalSlug(finalMeta.slug);
+      metaRef.current = finalMeta;
+      setMeta(finalMeta);
+      dirtyRef.current = false;
+      setDirty(false);
+      (window as unknown as { __wxbDirty?: boolean }).__wxbDirty = false;
+
+      if (previousSlug && previousSlug !== finalMeta.slug && previousSha) {
         try {
-          await deleteFile(`content/posts/${originalSlug}.md`, fileSha, `Rename post: ${originalSlug} → ${finalMeta.slug}`);
+          await deleteFile(`content/posts/${previousSlug}.md`, previousSha, `Rename post: ${previousSlug} → ${finalMeta.slug}`);
         } catch (deleteError) {
           notify(`Published under the new slug, but the old file could not be removed: ${errorMessage(deleteError)}`, 'error');
         }
       }
 
-      await deleteDraft(draftId.current).catch(() => undefined);
-      setDirty(false);
-      (window as unknown as { __wxbDirty?: boolean }).__wxbDirty = false;
+      await deleteDraft(draftId.current).catch((draftError) => {
+        notify(`Post published, but the local draft could not be cleared: ${errorMessage(draftError)}`, 'error');
+      });
       bumpDrafts();
-      await refresh(true);
+      const refreshed = await refresh(true);
+      if (!refreshed) {
+        notify('Post published, but repository content could not be reloaded. Refresh before opening another editor.', 'error');
+        return;
+      }
       notify('Post published. GitHub Actions will deploy it shortly.', 'success');
       navigate('#/posts');
     } catch (publishError) {

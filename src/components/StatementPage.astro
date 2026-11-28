@@ -1,36 +1,53 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getStatement } from '../lib/content';
+import { getRecentResearch, getStatement } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown';
 import type { Lang } from '../lib/types';
-import { sectionUrl } from '../lib/url';
+import { recentResearchPath, sectionUrl } from '../lib/url';
 import { t } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
+  view?: 'statement' | 'recent';
 }
 
-const { lang } = Astro.props;
-const statement = getStatement(lang);
-const path = sectionUrl(lang, 'statement');
-const body = renderMarkdown(statement.body);
-const alternates = { en: '/statement/', zh: '/zh/statement/', ja: '/ja/statement/' } as const;
+const { lang, view = 'statement' } = Astro.props;
+const content = view === 'recent' ? getRecentResearch(lang) : getStatement(lang);
+const path = view === 'recent' ? recentResearchPath(lang) : sectionUrl(lang, 'statement');
+const body = renderMarkdown(content.body);
+const alternates = view === 'recent'
+  ? { en: '/statement/recent/', zh: '/zh/statement/recent/', ja: '/ja/statement/recent/' } as const
+  : { en: '/statement/', zh: '/zh/statement/', ja: '/ja/statement/' } as const;
 ---
 
 <BaseLayout
   lang={lang}
-  title={statement.title}
-  description={statement.intro}
+  active="statement"
+  title={content.title}
+  description={content.intro}
   path={path}
   alternates={alternates}
-  active="statement"
+  currentPath={path}
+  langTargets={alternates}
 >
   <header class="page-head container">
     <p class="page-kicker">{t(lang, 'nav.statement')}</p>
-    <h1 class="page-title">{statement.title}</h1>
-    {statement.intro && <p class="page-intro">{statement.intro}</p>}
+    <h1 class="page-title">{content.title}</h1>
+    {content.intro && <p class="page-intro">{content.intro}</p>}
   </header>
-  <div class="container-narrow statement-page">
-    <div class="prose" set:html={body.html}></div>
+  <div class="container statement-layout">
+    <aside class="statement-aside">
+      <nav class="statement-nav" aria-label={t(lang, 'nav.statement')}>
+        <a href={sectionUrl(lang, 'statement')} aria-current={view === 'statement' ? 'page' : undefined}>
+          {t(lang, 'nav.statement')}
+        </a>
+        <a href={recentResearchPath(lang)} aria-current={view === 'recent' ? 'page' : undefined}>
+          {t(lang, 'nav.recent')}
+        </a>
+      </nav>
+    </aside>
+    <article class="statement-page">
+      <div class="prose" set:html={body.html}></div>
+    </article>
   </div>
 </BaseLayout>

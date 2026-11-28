@@ -4,7 +4,7 @@ import type { ToastItem } from './ui';
 
 export interface AdminApi {
   data: AdminData;
-  refresh: (silent?: boolean) => Promise<void>;
+  refresh: (silent?: boolean) => Promise<boolean>;
   notify: (message: string, kind?: ToastItem['kind']) => void;
   commitJson: (path: string, value: unknown, message: string) => Promise<void>;
   commitText: (path: string, content: string, message: string, sha?: string) => Promise<string>;

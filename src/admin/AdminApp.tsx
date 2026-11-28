@@ -20,6 +20,42 @@ import StatsView from './views/StatsView';
 import SettingsView from './views/SettingsView';
 
 const TOKEN_KEY = 'wxb-gh-token';
+const REMEMBERED_TOKEN_KEY = 'wxb-gh-token-remembered';
+const REMEMBER_DURATION = 7 * 24 * 60 * 60 * 1000;
+
+interface RememberedToken {
+  token: string;
+  expiresAt: number;
+}
+
+function removeRememberedToken() {
+  try {
+    localStorage.removeItem(REMEMBERED_TOKEN_KEY);
+  } catch {
+    /* Storage may be unavailable. */
+  }
+}
+
+function readRememberedToken(): RememberedToken | null {
+  try {
+    const raw = localStorage.getItem(REMEMBERED_TOKEN_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as Partial<RememberedToken>;
+    if (typeof saved.token !== 'string' || !saved.token || typeof saved.expiresAt !== 'number' || saved.expiresAt <= Date.now()) {
+      localStorage.removeItem(REMEMBERED_TOKEN_KEY);
+      return null;
+    }
+    return { token: saved.token, expiresAt: saved.expiresAt };
+  } catch {
+    removeRememberedToken();
+    return null;
+  }
+}
+
+function clearTokens() {
+  sessionStorage.removeItem(TOKEN_KEY);
+  removeRememberedToken();
+}
 
 type Route =
   | { name: 'dashboard' | 'posts' | 'collections' | 'tags' | 'media' | 'home' | 'cv' | 'resources' | 'settings' | 'stats' }
@@ -73,12 +109,13 @@ function parseRoute(): Route {
 interface LoginScreenProps {
   busy: boolean;
   error: string;
-  onConnect: (token: string) => void;
+  onConnect: (token: string, remember: boolean) => void;
 }
 
 function LoginScreen({ busy, error, onConnect }: LoginScreenProps) {
   const [token, setTokenValue] = useState('');
   const [reveal, setReveal] = useState(false);
+  const [remember, setRemember] = useState(false);
 
   return (
     <div className="login-screen">
@@ -101,7 +138,7 @@ function LoginScreen({ busy, error, onConnect }: LoginScreenProps) {
           className="login-form"
           onSubmit={(event) => {
             event.preventDefault();
-            onConnect(token.trim());
+            onConnect(token.trim(), remember);
           }}
         >
           <h2>Connect to GitHub</h2>
@@ -111,9 +148,10 @@ function LoginScreen({ busy, error, onConnect }: LoginScreenProps) {
 
           <div className="notice">
             <strong style={{ color: 'var(--emphasis)' }}>Client-side access.</strong>{' '}
-            GitHub Pages has no server-side authentication. The token is held in this tab’s
-            sessionStorage only, cleared on logout or when the tab closes. Treat this interface as a
-            trusted personal tool.
+            GitHub Pages has no server-side authentication. By default, the token is held in this tab’s
+            sessionStorage only and cleared on logout or when the tab closes. The optional seven-day
+            remember feature stores the token in this browser’s localStorage; use it only on a trusted
+            personal device.
           </div>
 
           {error && <div className="notice error">{error}</div>}
@@ -135,6 +173,11 @@ function LoginScreen({ busy, error, onConnect }: LoginScreenProps) {
           <label className="check">
             <input type="checkbox" checked={reveal} onChange={(event) => setReveal(event.target.checked)} />
             Show token while typing
+          </label>
+
+          <label className="check">
+            <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+            Remember this GitHub token for 7 days on this device
           </label>
 
           <button className="btn btn-solid" type="submit" disabled={busy || token.trim().length < 10}>
@@ -199,13 +242,23 @@ export default function AdminApp() {
     }
   }, [bumpDrafts]);
 
-  const connect = useCallback(async (candidate: string) => {
+  const connect = useCallback(async (candidate: string, remember = false, remembered = false) => {
     setAuthBusy(true);
     setAuthError('');
     setToken(candidate);
     try {
       const nextConnection = await verifyConnection();
       sessionStorage.setItem(TOKEN_KEY, candidate);
+      if (remember) {
+        try {
+          const saved: RememberedToken = { token: candidate, expiresAt: Date.now() + REMEMBER_DURATION };
+          localStorage.setItem(REMEMBERED_TOKEN_KEY, JSON.stringify(saved));
+        } catch {
+          notify('Connected for this tab, but the browser could not remember the token for seven days.', 'error');
+        }
+      } else if (!remembered) {
+        removeRememberedToken();
+      }
       setConnection(nextConnection);
       if (!nextConnection.push) {
         notify('Connected, but the token does not report write permission. Saving will fail unless it has Contents: Read and write.', 'error');
@@ -215,16 +268,18 @@ export default function AdminApp() {
       setToken('');
       setConnection(null);
       setData(null);
-      if (!(error instanceof GitHubError) || error.kind === 'auth') sessionStorage.removeItem(TOKEN_KEY);
+      if (!(error instanceof GitHubError) || error.kind === 'auth') clearTokens();
       setAuthError(errorMessage(error));
     } finally {
       setAuthBusy(false);
     }
-  }, [load]);
+  }, [load, notify]);
 
   useEffect(() => {
     const stored = sessionStorage.getItem(TOKEN_KEY);
-    if (stored) void connect(stored);
+    const remembered = readRememberedToken();
+    if (stored) void connect(stored, false, Boolean(remembered));
+    else if (remembered) void connect(remembered.token, false, true);
     // Only attempt the stored token once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -268,15 +323,17 @@ export default function AdminApp() {
       setData(next);
       bumpDrafts();
       if (!silent) notify('Repository content reloaded.', 'success');
+      return true;
     } catch (error) {
       if (error instanceof GitHubError && error.kind === 'auth') {
-        sessionStorage.removeItem(TOKEN_KEY);
+        clearTokens();
         setConnection(null);
         setData(null);
         setAuthError('Your session token is no longer valid. Please reconnect.');
       } else {
         notify(errorMessage(error), 'error');
       }
+      return false;
     } finally {
       setRefreshing(false);
     }
@@ -295,7 +352,7 @@ export default function AdminApp() {
   }, []);
 
   const logout = () => {
-    sessionStorage.removeItem(TOKEN_KEY);
+    clearTokens();
     setToken('');
     setConnection(null);
     setData(null);
@@ -342,7 +399,7 @@ export default function AdminApp() {
                 <p>Loading posts, pages, tags, and media.</p>
               </div>
             )}
-            <LoginScreen busy={authBusy} error={authError} onConnect={(value) => void connect(value)} />
+            <LoginScreen busy={authBusy} error={authError} onConnect={(value, remember) => void connect(value, remember)} />
           </>
         )}
         <ToastStack toasts={toasts} onDismiss={dismissToast} />

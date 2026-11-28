@@ -61,6 +61,10 @@ export function getStatement(lang: Lang): StatementContent {
   return readJSON<StatementContent>(`statement/${lang}.json`);
 }
 
+export function getRecentResearch(lang: Lang): StatementContent {
+  return readJSON<StatementContent>(`recent-research/${lang}.json`);
+}
+
 export function getResources(lang: Lang): ResourcesContent {
   return readJSON<ResourcesContent>(`resources/${lang}.json`);
 }

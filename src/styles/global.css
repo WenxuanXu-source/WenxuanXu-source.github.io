@@ -319,11 +319,13 @@ hr {
 }
 
 .brand-name {
+  font-family: var(--font-latin);
   font-size: 1.18rem;
   letter-spacing: 0.01em;
 }
 
 .brand-sub {
+  font-family: var(--font-latin);
   font-size: 0.62rem;
   letter-spacing: 0.12em;
   color: var(--faint);

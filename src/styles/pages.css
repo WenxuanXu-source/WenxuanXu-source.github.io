@@ -1368,8 +1368,60 @@ summary.toc-title {
 
 /* ---------- Academic Statement ---------- */
 
-.statement-page {
+.statement-layout {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 48rem);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: start;
   padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+
+.statement-aside {
+  position: sticky;
+  top: calc(var(--header-offset) + 1.5rem);
+}
+
+.statement-nav {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.statement-nav a {
+  padding: 1rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.statement-nav a:hover {
+  color: var(--text);
+  background: var(--bg-2);
+}
+
+.statement-nav a[aria-current="page"] {
+  color: var(--text);
+  background: var(--bg-2);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.statement-page {
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .statement-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .statement-aside {
+    position: static;
+  }
+
+  .statement-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ---------- 404 ---------- */

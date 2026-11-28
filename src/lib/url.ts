@@ -16,6 +16,10 @@ export function sectionUrl(lang: Lang, section: '' | 'cv' | 'statement' | 'resou
   return langPath(lang, path);
 }
 
+export function recentResearchPath(lang: Lang): string {
+  return langPath(lang, '/statement/recent/');
+}
+
 export function postDateParts(meta: Pick<PostMeta, 'publishedAt'>): { year: string; month: string } {
   const date = new Date(meta.publishedAt);
   const year = String(date.getUTCFullYear());
