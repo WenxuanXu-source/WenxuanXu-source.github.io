@@ -3,10 +3,10 @@ title: 《漢書》卷九五〈西南夷兩粵朝鮮傳〉研讀：文字整理�
 subtitle: 2024.11.17—2025.2.22 六期領讀的錄音整理
 slug: han-shu-yan-du
 language: zh
-excerpt: 西北大學《漢書》研讀班《漢書》卷九五〈西南夷兩粵朝鮮傳〉六期領讀的完整文字整理稿，共三百三十一頁，依原稿次序收錄全部正文與插圖。
-createdAt: '2026-11-28'
-publishedAt: '2026-11-28'
-updatedAt: ''
+excerpt: 西北大學《漢書》研讀班《漢書》卷九五〈西南夷兩粵朝鮮傳〉六期領讀的完整文字整理稿。
+createdAt: '2025-07-04'
+publishedAt: '2025-07-04'
+updatedAt: '2026-11-28'
 status: published
 tags:
   - 秦漢史
@@ -14,7 +14,7 @@ tags:
   - 東亞史
 collections:
   - research-notes
-featuredImage: /uploads/2026/11/han-shu-cover.webp
+featuredImage: /uploads/2026/11/han-shu/fig-001.webp
 visibility: public
 ---
 
