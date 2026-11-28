@@ -325,7 +325,7 @@ hr {
 
 .brand-sub {
   font-size: 0.62rem;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.12em;
   color: var(--faint);
 }
 
@@ -1018,7 +1018,7 @@ main > * {
   }
 
   .brand-sub {
-    letter-spacing: 0.18em;
+    letter-spacing: 0.08em;
   }
 
   .main-nav ul {
