@@ -1,6 +1,7 @@
 import { getFile, getTree } from './github';
 import { parsePostFile, type PostFile } from './posts';
 import { mediaFromPath, type MediaFile } from './media';
+import { LANGS } from '../lib/types';
 import type {
   CollectionRecord, CVContent, HomeContent, Lang, ResourcesContent, SiteSettings, TagRecord,
 } from '../lib/types';
@@ -125,4 +126,37 @@ export async function loadAdminData(): Promise<AdminData> {
     shas,
     loadedAt: new Date().toISOString(),
   };
+}
+
+/**
+ * Deleting an essay leaves its slug inside content/home/*.json and
+ * content/collections.json, and a dangling reference makes the repository fail
+ * its own validation. Prune those listings in the same operation.
+ */
+export async function detachPostReferences(
+  slug: string,
+  data: AdminData,
+  commitJson: (path: string, value: unknown, message: string) => Promise<void>,
+): Promise<void> {
+  for (const lang of LANGS) {
+    const home = data.home[lang];
+    if (!home.featuredPosts.includes(slug)) continue;
+    await commitJson(
+      JSON_FILE_PATHS[`home.${lang}`],
+      { ...home, featuredPosts: home.featuredPosts.filter((value) => value !== slug) },
+      `Remove “${slug}” from ${lang} front page`,
+    );
+  }
+
+  const listed = data.collections.filter((collection) => (collection.order ?? []).includes(slug));
+  if (listed.length) {
+    await commitJson(
+      JSON_FILE_PATHS.collections,
+      data.collections.map((collection) => ({
+        ...collection,
+        order: (collection.order ?? []).filter((value) => value !== slug),
+      })),
+      `Remove “${slug}” from ${listed.map((collection) => `“${collection.title}”`).join(', ')}`,
+    );
+  }
 }

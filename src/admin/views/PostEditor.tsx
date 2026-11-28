@@ -5,6 +5,7 @@ import DualEditor from '../DualEditor';
 import { addBackup, deleteDraft, getDraft, putDraft, type DraftRecord } from '../db';
 import { deleteFile, errorMessage } from '../github';
 import { emptyMeta, isValidSlug, serializePost } from '../posts';
+import { detachPostReferences } from '../data';
 import { toExcerpt } from '../../lib/markdown';
 import { LANG_LABEL, LANGS, type Lang, type PostMeta } from '../../lib/types';
 import { formatDateTime, slugify, todayISO } from '../../lib/url';
@@ -269,6 +270,7 @@ export default function PostEditor({ kind, param }: Props) {
       };
       await putDraft(record);
       await deleteFile(existing.path, existing.sha, `Unpublish post: ${existing.post.title}`);
+      await detach(existing.post.slug);
       setMeta(localMeta);
       setFileSha('');
       bumpDrafts();
@@ -285,6 +287,17 @@ export default function PostEditor({ kind, param }: Props) {
     }
   }
 
+  async function detach(slug: string) {
+    try {
+      await detachPostReferences(slug, data, commitJson);
+    } catch (cleanupError) {
+      notify(
+        `The essay is gone from the blog, but a listing still names it: ${errorMessage(cleanupError)} Open Front Page and Collections to clear it.`,
+        'error',
+      );
+    }
+  }
+
   async function remove() {
     setBusy(true);
     try {
@@ -296,6 +309,7 @@ export default function PostEditor({ kind, param }: Props) {
           content: serializePost(existing.post, existing.post.body),
         });
         await deleteFile(existing.path, existing.sha, `Delete post: ${existing.post.title}`);
+        await detach(existing.post.slug);
       }
       await deleteDraft(draftId.current).catch(() => undefined);
       bumpDrafts();

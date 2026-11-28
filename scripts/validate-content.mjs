@@ -70,7 +70,7 @@ if (site) {
     if (!site.descriptions?.[lang]) error(`site.json: descriptions.${lang} is missing.`);
     if (!site.footer?.[lang]) error(`site.json: footer.${lang} is missing.`);
   }
-  if (!localFileExists(site.defaultCover)) error(`site.json: default cover not found: ${site.defaultCover}`);
+  if (!localFileExists(site.defaultCover)) warn(`site.json: default cover not found: ${site.defaultCover}`);
 }
 
 /* Posts ----------------------------------------------------------------- */
@@ -121,7 +121,7 @@ if (!fs.existsSync(postsDir)) {
     for (const id of data.collections ?? []) {
       if (!collectionIds.has(id)) error(`${label}: collection “${id}” does not exist in content/collections.json.`);
     }
-    if (data.featuredImage && !localFileExists(data.featuredImage)) error(`${label}: featured image not found: ${data.featuredImage}`);
+    if (data.featuredImage && !localFileExists(data.featuredImage)) warn(`${label}: featured image not found: ${data.featuredImage}`);
     if (!parsed.content.trim()) warn(`${label}: body is empty.`);
 
     posts.push({ ...data, slug });
@@ -155,16 +155,20 @@ for (const collection of collections) {
 
 /* Language pages -------------------------------------------------------- */
 
+// A reference to a deleted essay or a moved image costs one card on one page.
+// Failing the build over it would take the whole site offline, so these are
+// warnings; malformed data and committed drafts stay hard errors.
+
 for (const lang of LANGS) {
   const home = readJSON(`home/${lang}.json`);
   if (home) {
     if (!home.hero?.headline) error(`home/${lang}.json: hero.headline is required.`);
-    if (!localFileExists(home.hero?.photo)) error(`home/${lang}.json: portrait not found: ${home.hero?.photo}`);
+    if (!localFileExists(home.hero?.photo)) warn(`home/${lang}.json: portrait not found: ${home.hero?.photo}`);
     for (const slug of home.featuredPosts ?? []) {
-      if (!posts.some((post) => post.slug === slug)) error(`home/${lang}.json: featured post “${slug}” does not exist.`);
+      if (!posts.some((post) => post.slug === slug)) warn(`home/${lang}.json: featured post “${slug}” does not exist.`);
     }
     for (const id of home.featuredCollections ?? []) {
-      if (!collectionIds.has(id)) error(`home/${lang}.json: featured collection “${id}” does not exist.`);
+      if (!collectionIds.has(id)) warn(`home/${lang}.json: featured collection “${id}” does not exist.`);
     }
     const validSections = ['about', 'interests', 'latest', 'collections', 'resources'];
     for (const section of home.sections ?? []) {
@@ -181,7 +185,7 @@ for (const lang of LANGS) {
       if (ids.has(section.id)) error(`cv/${lang}.json: duplicate section id “${section.id}”.`);
       ids.add(section.id);
     }
-    if (cv.pdf?.url && !localFileExists(cv.pdf.url)) error(`cv/${lang}.json: PDF not found: ${cv.pdf.url}`);
+    if (cv.pdf?.url && !localFileExists(cv.pdf.url)) warn(`cv/${lang}.json: PDF not found: ${cv.pdf.url}`);
   }
 
   const resources = readJSON(`resources/${lang}.json`);
@@ -199,12 +203,12 @@ for (const lang of LANGS) {
       itemIds.add(item.id);
       if (!/^https?:\/\//i.test(item.url || '')) error(`resources/${lang}.json: “${item.name}” needs an http(s) URL.`);
       if (!categoryIds.has(item.category)) error(`resources/${lang}.json: “${item.name}” points to missing category “${item.category}”.`);
-      if (item.image && !localFileExists(item.image)) error(`resources/${lang}.json: image not found: ${item.image}`);
+      if (item.image && !localFileExists(item.image)) warn(`resources/${lang}.json: image not found: ${item.image}`);
       if (item.addedAt && !isDate(item.addedAt)) error(`resources/${lang}.json: “${item.name}” has an invalid addedAt date.`);
     }
     const home = readJSON(`home/${lang}.json`);
     for (const id of home?.featuredResources ?? []) {
-      if (!itemIds.has(id)) error(`home/${lang}.json: featured resource “${id}” does not exist in resources/${lang}.json.`);
+      if (!itemIds.has(id)) warn(`home/${lang}.json: featured resource “${id}” does not exist in resources/${lang}.json.`);
     }
   }
 }

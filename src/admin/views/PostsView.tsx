@@ -4,6 +4,7 @@ import { ConfirmModal } from '../ui';
 import { addBackup, deleteDraft, listDrafts, type DraftRecord } from '../db';
 import { deleteFile, errorMessage } from '../github';
 import { serializePost, type PostFile } from '../posts';
+import { detachPostReferences } from '../data';
 import { LANG_LABEL, LANGS, type Lang } from '../../lib/types';
 import { formatDate, formatDateTime, postUrl, todayISO } from '../../lib/url';
 
@@ -14,7 +15,7 @@ type Row =
 const PAGE_SIZE = 15;
 
 export default function PostsView() {
-  const { data, refresh, notify, navigate } = useAdmin();
+  const { data, commitJson, refresh, notify, navigate } = useAdmin();
   const [drafts, setDrafts] = useState<DraftRecord[]>([]);
   const [query, setQuery] = useState('');
   const [language, setLanguage] = useState<'all' | Lang>('all');
@@ -72,6 +73,14 @@ export default function PostsView() {
         content: serializePost(file.post, file.post.body),
       });
       await deleteFile(file.path, file.sha, `Delete post: ${file.post.title}`);
+      try {
+        await detachPostReferences(file.post.slug, data, commitJson);
+      } catch (cleanupError) {
+        notify(
+          `The essay was deleted, but a listing still points at it: ${errorMessage(cleanupError)} Open Front Page and Collections to remove it.`,
+          'error',
+        );
+      }
       for (const draft of drafts) {
         if (draft.originalSlug === file.post.slug || draft.meta.slug === file.post.slug) {
           await deleteDraft(draft.id);
