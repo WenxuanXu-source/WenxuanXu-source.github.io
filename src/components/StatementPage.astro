@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getStatement } from '../lib/content';
+import { renderMarkdown } from '../lib/markdown';
+import type { Lang } from '../lib/types';
+import { sectionUrl } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const statement = getStatement(lang);
+const path = sectionUrl(lang, 'statement');
+const body = renderMarkdown(statement.body);
+const alternates = { en: '/statement/', zh: '/zh/statement/', ja: '/ja/statement/' } as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={statement.title}
+  description={statement.intro}
+  path={path}
+  alternates={alternates}
+  active="statement"
+>
+  <header class="page-head container">
+    <p class="page-kicker">{t(lang, 'nav.statement')}</p>
+    <h1 class="page-title">{statement.title}</h1>
+    {statement.intro && <p class="page-intro">{statement.intro}</p>}
+  </header>
+  <div class="container-narrow statement-page">
+    <div class="prose" set:html={body.html}></div>
+  </div>
+</BaseLayout>

@@ -103,6 +103,12 @@ export interface CVContent {
   pdf: { url: string; label: string };
 }
 
+export interface StatementContent {
+  title: string;
+  intro: string;
+  body: string;
+}
+
 export interface ResourceCategory {
   id: string;
   name: string;
@@ -145,7 +151,7 @@ export interface SearchEntry {
   title: string;
   url: string;
   lang: Lang;
-  category: 'post' | 'home' | 'cv' | 'resources';
+  category: 'post' | 'home' | 'cv' | 'statement' | 'resources';
   excerpt: string;
   text: string;
 }

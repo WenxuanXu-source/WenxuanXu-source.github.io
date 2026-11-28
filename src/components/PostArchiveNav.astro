@@ -1,0 +1,58 @@
+---
+import type { ArchiveYear } from '../lib/content';
+import { LANG_HTML, LANG_SHORT, type Lang } from '../lib/types';
+import { formatMonth, postUrl } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  archives: ArchiveYear[];
+  lang: Lang;
+  currentSlug?: string;
+}
+
+const { archives, lang, currentSlug } = Astro.props;
+---
+
+<details class="sidebar-block archive-nav" data-sidebar-collapsible open>
+  <summary class="toc-title">{t(lang, 'blog.articleNavigation')}</summary>
+  <nav class="archive-nav-scroll" aria-label={t(lang, 'blog.articleNavigation')}>
+    {archives.map((year, yearIndex) => (
+      <details class="archive-nav-year" open={yearIndex === 0 || year.months.some((month) => month.posts.some((post) => post.slug === currentSlug))}>
+        <summary><span>{year.year}</span><span>{year.count}</span></summary>
+        <div class="archive-nav-months">
+          {year.months.map((month, monthIndex) => (
+            <details
+              class="archive-nav-month"
+              open={(yearIndex === 0 && monthIndex === 0) || month.posts.some((post) => post.slug === currentSlug)}
+            >
+              <summary><span>{formatMonth(`${year.year}-${month.month}-01`, lang)}</span><span>{month.posts.length}</span></summary>
+              <ul>
+                {month.posts.map((post) => (
+                  <li>
+                    <a
+                      href={postUrl(post)}
+                      class:list={['archive-nav-post', post.slug === currentSlug && 'is-current']}
+                      aria-current={post.slug === currentSlug ? 'page' : undefined}
+                      lang={LANG_HTML[post.language]}
+                    >
+                      <span>{post.title}</span>
+                      <span class="archive-nav-lang">{LANG_SHORT[post.language]}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+      </details>
+    ))}
+  </nav>
+</details>
+
+<script>
+  if (window.matchMedia('(max-width: 1040px)').matches) {
+    document.querySelectorAll<HTMLDetailsElement>('[data-sidebar-collapsible]').forEach((details) => {
+      details.open = false;
+    });
+  }
+</script>

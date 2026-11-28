@@ -1,6 +1,6 @@
 ---
 import type { Lang, Post } from '../lib/types';
-import { LANG_LABEL, LANG_SHORT } from '../lib/types';
+import { LANG_HTML, LANG_LABEL, LANG_SHORT } from '../lib/types';
 import { formatDate, postUrl, readingLabel, readingMinutes } from '../lib/url';
 
 interface Props {
@@ -15,7 +15,7 @@ const { post, lang } = Astro.props;
   <a class="post-row" href={postUrl(post)}>
     <span class="post-row-date">{formatDate(post.publishedAt, lang, { month: 'short' })}</span>
     <div>
-      <h3 class="post-row-title">{post.title}</h3>
+      <h3 class="post-row-title" lang={LANG_HTML[post.language]}>{post.title}</h3>
       {post.subtitle && <p class="post-row-sub">{post.subtitle}</p>}
       <p class="post-row-excerpt">{post.excerpt}</p>
     </div>

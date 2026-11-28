@@ -7,16 +7,12 @@
     "photoAlt": "個人肖像的字母圖形預留位置"
   },
   "about": {
-    "title": "自述",
+    "title": "本站簡介",
     "body": "此欄目前為預留文字。請於管理介面替換為您自己的介紹。\n\n此處可使用**粗體**、*斜體*、[連結](https://example.com)、清單、引文與圖像。文字以 Markdown 撰寫，並與文章採用相同的排版。"
   },
   "interests": {
     "title": "研究興趣",
-    "items": [
-      "中國古典文學",
-      "史學史",
-      "數位人文"
-    ]
+    "items": []
   },
   "featuredPosts": [],
   "featuredCollections": [
@@ -30,7 +26,6 @@
   ],
   "sections": [
     "about",
-    "interests",
     "latest",
     "collections",
     "resources"

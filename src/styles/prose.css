@@ -34,7 +34,10 @@ html[lang="ja"] .prose {
   letter-spacing: 0.015em;
 }
 
-.article-title[lang="zh-Hant"],
+.article-title[lang="zh-Hant"] {
+  font-family: var(--font-cjk-kai);
+}
+
 .article-subtitle[lang="zh-Hant"] {
   font-family: var(--font-cjk-tc);
 }
@@ -65,7 +68,7 @@ html[lang="ja"] .prose {
 .prose h3,
 .prose h4 {
   color: var(--text-strong);
-  scroll-margin-top: 2rem;
+  scroll-margin-top: calc(var(--header-offset) + 1rem);
 }
 
 .prose h1 {

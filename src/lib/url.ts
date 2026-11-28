@@ -11,7 +11,7 @@ export function langPath(lang: Lang, path: string): string {
   return `/${lang}${clean}`;
 }
 
-export function sectionUrl(lang: Lang, section: '' | 'cv' | 'resources'): string {
+export function sectionUrl(lang: Lang, section: '' | 'cv' | 'statement' | 'resources'): string {
   const path = section === '' ? '/' : `/${section}/`;
   return langPath(lang, path);
 }

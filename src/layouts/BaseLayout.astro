@@ -24,7 +24,7 @@ interface Props {
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   homeRedirect?: boolean;
-  active?: 'home' | 'cv' | 'blog' | 'resources';
+  active?: 'home' | 'cv' | 'statement' | 'blog' | 'resources';
   bodyClass?: string;
   currentPath?: string;
   langTargets?: Partial<Record<Lang, string>>;
@@ -59,9 +59,10 @@ const relPath = path.replace(/^\/(zh|ja)(?=\/|$)/, '') || '/';
 
 const active = activeProp
   ?? (relPath.startsWith('/cv') ? 'cv'
-    : relPath.startsWith('/blog') ? 'blog'
-      : relPath.startsWith('/resources') ? 'resources'
-        : 'home');
+    : relPath.startsWith('/statement') ? 'statement'
+      : relPath.startsWith('/blog') ? 'blog'
+        : relPath.startsWith('/resources') ? 'resources'
+          : 'home');
 
 const ogLocale: Record<Lang, string> = { en: 'en_GB', zh: 'zh_TW', ja: 'ja_JP' };
 const htmlLang = LANG_HTML[lang];

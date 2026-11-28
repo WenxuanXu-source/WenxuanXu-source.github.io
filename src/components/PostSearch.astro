@@ -1,0 +1,119 @@
+---
+import type { Lang } from '../lib/types';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  allowArticle?: boolean;
+}
+
+const { lang, allowArticle = false } = Astro.props;
+---
+
+<section class="sidebar-block post-search-block">
+  <h2 class="toc-title">{t(lang, 'blog.search')}</h2>
+  <form
+    class="post-search"
+    data-post-search
+    data-allow-article={allowArticle ? 'true' : 'false'}
+    data-empty={t(lang, 'blog.searchEmpty')}
+    data-results-label={t(lang, 'blog.searchResults')}
+  >
+    {allowArticle && (
+      <select class="post-search-scope" aria-label={t(lang, 'blog.searchScope')} data-post-search-scope>
+        <option value="site">{t(lang, 'blog.searchSite')}</option>
+        <option value="article">{t(lang, 'blog.searchArticle')}</option>
+      </select>
+    )}
+    <div class="post-search-bar">
+      <input
+        type="search"
+        placeholder={t(lang, 'blog.searchPlaceholder')}
+        aria-label={t(lang, 'blog.search')}
+        autocomplete="off"
+        data-post-search-input
+      />
+      <button type="submit" aria-label={t(lang, 'blog.searchSubmit')} title={t(lang, 'blog.searchSubmit')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+      </button>
+    </div>
+    <div class="post-search-results" data-post-search-results aria-live="polite" hidden></div>
+  </form>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-post-search]').forEach((form) => {
+    const input = form.querySelector<HTMLInputElement>('[data-post-search-input]');
+    const scope = form.querySelector<HTMLSelectElement>('[data-post-search-scope]');
+    const results = form.querySelector<HTMLElement>('[data-post-search-results]');
+    if (!input || !results) return;
+
+    const blocks = Array.from(document.querySelectorAll<HTMLElement>(
+      '.article-body .prose h2, .article-body .prose h3, .article-body .prose h4, .article-body .prose p, .article-body .prose li',
+    )).filter((element) => element.tagName !== 'LI' || !element.querySelector('p'));
+
+    function clearResults() {
+      results!.hidden = true;
+      results!.replaceChildren();
+    }
+
+    function articleSearch(query: string) {
+      const normalise = (value: string) => value.normalize('NFKC').toLocaleLowerCase();
+      const needle = normalise(query.trim());
+      results!.replaceChildren();
+      if (!needle) {
+        results!.hidden = true;
+        return;
+      }
+
+      const matches = blocks.filter((element) => normalise(element.textContent || '').includes(needle)).slice(0, 12);
+      const status = document.createElement('p');
+      status.className = 'post-search-status';
+      status.textContent = matches.length
+        ? `${matches.length} ${form.dataset.resultsLabel || ''}`.trim()
+        : form.dataset.empty || '';
+      results!.append(status);
+
+      if (matches.length) {
+        const list = document.createElement('ul');
+        matches.forEach((element) => {
+          const item = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          const text = (element.textContent || '').replace(/\s+/g, ' ').trim();
+          button.textContent = text.length > 120 ? `${text.slice(0, 120)}…` : text;
+          button.addEventListener('click', () => {
+            document.querySelectorAll('.article-search-hit').forEach((hit) => hit.classList.remove('article-search-hit'));
+            element.classList.add('article-search-hit');
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.setTimeout(() => element.classList.remove('article-search-hit'), 2400);
+          });
+          item.append(button);
+          list.append(item);
+        });
+        results!.append(list);
+      }
+      results!.hidden = false;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const query = input.value.trim();
+      if (!query) {
+        clearResults();
+        return;
+      }
+      if (scope?.value === 'article') {
+        articleSearch(query);
+      } else {
+        clearResults();
+        document.dispatchEvent(new CustomEvent('wx:site-search', { detail: query }));
+      }
+    });
+
+    scope?.addEventListener('change', clearResults);
+    input.addEventListener('input', () => {
+      if (!input.value) clearResults();
+    });
+  });
+</script>

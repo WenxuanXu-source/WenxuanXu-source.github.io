@@ -188,6 +188,9 @@ for (const lang of LANGS) {
     if (cv.pdf?.url && !localFileExists(cv.pdf.url)) warn(`cv/${lang}.json: PDF not found: ${cv.pdf.url}`);
   }
 
+  const statement = readJSON(`statement/${lang}.json`);
+  if (statement && !statement.title) error(`statement/${lang}.json: title is required.`);
+
   const resources = readJSON(`resources/${lang}.json`);
   if (resources) {
     const categoryIds = new Set();

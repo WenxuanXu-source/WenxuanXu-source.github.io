@@ -1,6 +1,6 @@
 ---
 import type { Lang, Post } from '../lib/types';
-import { LANG_LABEL, LANG_SHORT } from '../lib/types';
+import { LANG_HTML, LANG_LABEL, LANG_SHORT } from '../lib/types';
 import { formatDate, postUrl, readingLabel, readingMinutes } from '../lib/url';
 import { getSettings } from '../lib/content';
 
@@ -23,6 +23,6 @@ const cover = post.featuredImage || settings.defaultCover;
     <span class="lang-badge" title={LANG_LABEL[post.language]}>{LANG_SHORT[post.language]}</span>
     <span>{readingLabel(readingMinutes(post.body), lang)}</span>
   </div>
-  <h3 class="post-plate-title">{post.title}</h3>
+  <h3 class="post-plate-title" lang={LANG_HTML[post.language]}>{post.title}</h3>
   <p class="post-plate-excerpt">{post.excerpt}</p>
 </a>

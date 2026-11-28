@@ -11,6 +11,7 @@ const labels = {
   post: t(lang, 'search.category.post'),
   home: t(lang, 'search.category.home'),
   cv: t(lang, 'search.category.cv'),
+  statement: t(lang, 'search.category.statement'),
   resources: t(lang, 'search.category.resources'),
   en: 'English',
   zh: '繁體中文',
@@ -74,6 +75,7 @@ const commandLabels = {
       <button class="chip" type="button" data-filter="post" aria-pressed="false">{labels.post}</button>
       <button class="chip" type="button" data-filter="home" aria-pressed="false">{labels.home}</button>
       <button class="chip" type="button" data-filter="cv" aria-pressed="false">{labels.cv}</button>
+      <button class="chip" type="button" data-filter="statement" aria-pressed="false">{labels.statement}</button>
       <button class="chip" type="button" data-filter="resources" aria-pressed="false">{labels.resources}</button>
     </div>
 
@@ -114,7 +116,7 @@ const commandLabels = {
       title: string;
       url: string;
       lang: 'en' | 'zh' | 'ja';
-      category: 'post' | 'home' | 'cv' | 'resources';
+      category: 'post' | 'home' | 'cv' | 'statement' | 'resources';
       excerpt: string;
       text: string;
     };
@@ -438,6 +440,16 @@ const commandLabels = {
 
     document.querySelectorAll('[data-search-open]').forEach((button) => {
       button.addEventListener('click', open);
+    });
+
+    document.addEventListener('wx:site-search', (event) => {
+      const requested = (event as CustomEvent<string>).detail;
+      open();
+      if (input && requested) {
+        input.value = requested;
+        query = requested;
+        run();
+      }
     });
 
     dialog.querySelector<HTMLElement>('[data-search-close]')?.addEventListener('click', close);

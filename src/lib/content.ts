@@ -9,6 +9,7 @@ import type {
   Post,
   ResourcesContent,
   SiteSettings,
+  StatementContent,
   TagRecord,
 } from './types';
 import { LANGS, isLang } from './types';
@@ -54,6 +55,10 @@ export function getHome(lang: Lang): HomeContent {
 
 export function getCV(lang: Lang): CVContent {
   return readJSON<CVContent>(`cv/${lang}.json`);
+}
+
+export function getStatement(lang: Lang): StatementContent {
+  return readJSON<StatementContent>(`statement/${lang}.json`);
 }
 
 export function getResources(lang: Lang): ResourcesContent {
@@ -196,10 +201,9 @@ export function getRelatedPosts(post: Post, limit = 3): Post[] {
   const posts = getPublicPosts().filter((candidate) => candidate.slug !== post.slug);
   const scored = posts
     .map((candidate) => {
-      let score = 0;
-      if (candidate.language === post.language) score += 2;
-      score += candidate.tags.filter((tag) => post.tags.includes(tag)).length * 3;
-      score += candidate.collections.filter((id) => post.collections.includes(id)).length * 2;
+      const sharedTags = candidate.tags.filter((tag) => post.tags.includes(tag)).length;
+      const sharedCollections = candidate.collections.filter((id) => post.collections.includes(id)).length;
+      const score = sharedTags * 3 + sharedCollections * 2;
       return { candidate, score };
     })
     .filter((item) => item.score > 0)

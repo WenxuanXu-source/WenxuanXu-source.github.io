@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import {
-  getCV, getHome, getPublicPosts, getResources,
+  getCV, getHome, getPublicPosts, getResources, getStatement,
 } from '../lib/content';
 import { markdownToText } from '../lib/markdown';
 import { LANGS, type Lang, type SearchEntry } from '../lib/types';
@@ -53,6 +53,16 @@ export const GET: APIRoute = () => {
         text: compact(section.title, markdownToText(section.body)),
       });
     }
+
+    const statement = getStatement(lang);
+    entries.push({
+      title: statement.title,
+      url: sectionUrl(lang, 'statement'),
+      lang,
+      category: 'statement',
+      excerpt: statement.intro || markdownToText(statement.body).slice(0, 160),
+      text: compact(statement.intro, markdownToText(statement.body)),
+    });
 
     const resources = getResources(lang);
     entries.push({

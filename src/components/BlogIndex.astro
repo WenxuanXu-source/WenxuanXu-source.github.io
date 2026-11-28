@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BlogViews from '../components/BlogViews.astro';
 import PostRow from '../components/PostRow.astro';
+import PostSearch from '../components/PostSearch.astro';
+import PostArchiveNav from '../components/PostArchiveNav.astro';
 import { getArchives, getPublicPosts, getSettings } from '../lib/content';
 import { LANG_LABEL, LANGS, type Lang } from '../lib/types';
 import { absoluteUrl, blogIndexPath } from '../lib/url';
@@ -51,35 +53,44 @@ const jsonLd = {
 
   <div class="container" data-blog-app>
     <BlogViews lang={lang} active="list" />
-    <div class="blog-toolbar">
-      <div class="group" role="group" aria-label={t(lang, 'blog.filterLanguage')}>
-        <span class="filter-label">{t(lang, 'blog.filterLanguage')}</span>
-        <button class="chip is-active" type="button" data-lang-filter="all" aria-pressed="true">
-          {t(lang, 'blog.all')} <span data-filter-count="all">{counts.all}</span>
-        </button>
-        {LANGS.map((item) => (
-          <button class="chip" type="button" data-lang-filter={item} aria-pressed="false">
-            {LANG_LABEL[item]} <span data-filter-count={item}>{counts[item]}</span>
-          </button>
+    <div class="blog-layout">
+      <div class="blog-main">
+        <div class="blog-toolbar">
+          <div class="group" role="group" aria-label={t(lang, 'blog.filterLanguage')}>
+            <span class="filter-label">{t(lang, 'blog.filterLanguage')}</span>
+            <button class="chip is-active" type="button" data-lang-filter="all" aria-pressed="true">
+              {t(lang, 'blog.all')} <span data-filter-count="all">{counts.all}</span>
+            </button>
+            {LANGS.map((item) => (
+              <button class="chip" type="button" data-lang-filter={item} aria-pressed="false">
+                {LANG_LABEL[item]} <span data-filter-count={item}>{counts[item]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {archives.length === 0 && <p class="empty-state">{t(lang, 'blog.noPosts')}</p>}
+
+        {archives.map((year) => (
+          <section class="year-block" data-year-block>
+            <div class="year-heading">
+              <h2>{year.year}</h2>
+              <span class="year-count" data-year-count data-suffix={t(lang, 'blog.count')}>{year.count} {t(lang, 'blog.count')}</span>
+            </div>
+            <ul class="post-list">
+              {year.months.flatMap((month) => month.posts).map((post) => (
+                <PostRow post={post} lang={lang} />
+              ))}
+            </ul>
+          </section>
         ))}
       </div>
+
+      <aside class="blog-aside" aria-label={t(lang, 'blog.sidebar')}>
+        <PostSearch lang={lang} />
+        <PostArchiveNav archives={archives} lang={lang} />
+      </aside>
     </div>
-
-    {archives.length === 0 && <p class="empty-state">{t(lang, 'blog.noPosts')}</p>}
-
-    {archives.map((year) => (
-      <section class="year-block" data-year-block>
-        <div class="year-heading">
-          <h2>{year.year}</h2>
-          <span class="year-count" data-year-count data-suffix={t(lang, 'blog.count')}>{year.count} {t(lang, 'blog.count')}</span>
-        </div>
-        <ul class="post-list">
-          {year.months.flatMap((month) => month.posts).map((post) => (
-            <PostRow post={post} lang={lang} />
-          ))}
-        </ul>
-      </section>
-    ))}
   </div>
 </BaseLayout>
 

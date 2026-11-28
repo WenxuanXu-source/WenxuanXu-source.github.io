@@ -12,11 +12,7 @@
   },
   "interests": {
     "title": "Research Interests",
-    "items": [
-      "Chinese classical literature",
-      "Historiography",
-      "Digital humanities"
-    ]
+    "items": []
   },
   "featuredPosts": [],
   "featuredCollections": [
@@ -30,7 +26,6 @@
   ],
   "sections": [
     "about",
-    "interests",
     "latest",
     "collections",
     "resources"

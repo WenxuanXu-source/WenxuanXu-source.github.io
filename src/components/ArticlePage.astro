@@ -2,7 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CitationBox from './CitationBox.astro';
 import Marginalia from './Marginalia.astro';
-import { getAdjacentPosts, getCollections, getRelatedPosts, getSettings } from '../lib/content';
+import PostSearch from './PostSearch.astro';
+import PostArchiveNav from './PostArchiveNav.astro';
+import { getAdjacentPosts, getArchives, getCollections, getRelatedPosts, getSettings } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown';
 import { LANG_HTML, LANG_LABEL, LANG_SHORT, type Lang, type Post } from '../lib/types';
 import {
@@ -36,7 +38,8 @@ const cover = post.featuredImage || settings.defaultCover;
 const rendered = renderMarkdown(post.body);
 const toc = rendered.headings.filter((heading) => heading.level === 2 || heading.level === 3);
 const collections = getCollections().filter((collection) => post.collections.includes(collection.id));
-const related = getRelatedPosts(post);
+const related = getRelatedPosts(post, 4);
+const archives = getArchives();
 const adjacent = getAdjacentPosts(post);
 const minutes = readingMinutes(post.body);
 const updated = post.updatedAt && post.updatedAt !== post.publishedAt ? post.updatedAt : '';
@@ -136,7 +139,7 @@ const jsonLd = [
     </figure>
   </div>
 
-  <div class:list={['container', 'article-layout', toc.length === 0 && 'is-single']}>
+  <div class="container article-layout">
     <article class="article-body" lang={LANG_HTML[lang]}>
       <div class="prose" set:html={rendered.html}></div>
 
@@ -159,13 +162,13 @@ const jsonLd = [
         {adjacent.newer ? (
           <a href={postUrl(adjacent.newer)}>
             <span class="label">← {t(ui, 'blog.prev')}</span>
-            <span class="title">{adjacent.newer.title}</span>
+            <span class="title" lang={LANG_HTML[adjacent.newer.language]}>{adjacent.newer.title}</span>
           </a>
         ) : <span class="placeholder"></span>}
         {adjacent.older ? (
           <a href={postUrl(adjacent.older)}>
             <span class="label">{t(ui, 'blog.next')} →</span>
-            <span class="title">{adjacent.older.title}</span>
+            <span class="title" lang={LANG_HTML[adjacent.older.language]}>{adjacent.older.title}</span>
           </a>
         ) : <span class="placeholder"></span>}
       </nav>
@@ -173,33 +176,39 @@ const jsonLd = [
       <a class="article-back" href={blogIndexPath(ui)}>← {t(ui, 'blog.back')}</a>
     </article>
 
-    {toc.length > 0 && (
-      <aside class="article-aside" aria-label={t(ui, 'blog.toc')}>
-        <nav class="toc">
-          <p class="toc-title">{t(ui, 'blog.toc')}</p>
-          <ol>
-            {toc.map((heading) => (
-              <li class={`depth-${heading.level}`}>
-                <a href={`#${heading.id}`}>{heading.text}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </aside>
-    )}
-  </div>
+    <aside class="article-aside" aria-label={t(ui, 'blog.sidebar')}>
+      <PostSearch lang={ui} allowArticle />
 
-  {related.length > 0 && (
-    <div class="container related">
-      <h2>{t(ui, 'blog.related')}</h2>
-      <div class="related-list">
-        {related.map((item) => (
-          <a class="related-item" href={postUrl(item)}>
-            <span class="title">{item.title}</span>
-            <span class="meta">{formatDate(item.publishedAt, ui, { month: 'short' })} · {LANG_SHORT[item.language]}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  )}
+      {toc.length > 0 && (
+        <details class="sidebar-block sidebar-toc" data-sidebar-collapsible open>
+          <summary class="toc-title">{t(ui, 'blog.toc')}</summary>
+          <nav class="toc" aria-label={t(ui, 'blog.toc')}>
+            <ol>
+              {toc.map((heading) => (
+                <li class={`depth-${heading.level}`}>
+                  <a href={`#${heading.id}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      )}
+
+      {related.length > 0 && (
+        <section class="sidebar-block related">
+          <h2 class="toc-title">{t(ui, 'blog.related')}</h2>
+          <div class="related-list">
+            {related.map((item) => (
+              <a class="related-item" href={postUrl(item)}>
+                <span class="title" lang={LANG_HTML[item.language]}>{item.title}</span>
+                <span class="meta">{formatDate(item.publishedAt, ui, { month: 'short' })} · {LANG_SHORT[item.language]}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <PostArchiveNav archives={archives} lang={ui} currentSlug={post.slug} />
+    </aside>
+  </div>
 </BaseLayout>

@@ -157,7 +157,7 @@ function percent(value: number, total: number): number {
                 {month.entries.map((entry) => (
                   <li class="tl-item" style={{ '--w': `${percent(entry.words, maxEntry)}%` }}>
                     <a class="tl-link" href={postUrl({ publishedAt: `${entry.year}-${entry.month}-01`, slug: entry.slug })}>
-                      <span class="tl-title">{entry.title}</span>
+                      <span class="tl-title" lang={LANG_HTML[entry.lang]}>{entry.title}</span>
                     </a>
                     <span class="tl-meta">
                       <span class="lang-badge">{LANG_SHORT[entry.lang]}</span>

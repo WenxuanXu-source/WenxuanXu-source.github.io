@@ -6,7 +6,7 @@ import type { SiteSettings } from '../lib/types';
 
 interface Props {
   lang: Lang;
-  active: 'home' | 'cv' | 'blog' | 'resources';
+  active: 'home' | 'cv' | 'statement' | 'blog' | 'resources';
   currentPath: string;
   settings: SiteSettings;
   langTargets?: Partial<Record<Lang, string>>;
@@ -17,19 +17,20 @@ const { lang, active, currentPath, settings, langTargets } = Astro.props;
 const navItems = [
   { key: 'home' as const, label: t(lang, 'nav.home'), href: sectionUrl(lang, '') },
   { key: 'cv' as const, label: t(lang, 'nav.cv'), href: sectionUrl(lang, 'cv') },
+  { key: 'statement' as const, label: t(lang, 'nav.statement'), href: sectionUrl(lang, 'statement') },
   { key: 'blog' as const, label: t(lang, 'nav.blog'), href: blogIndexPath(lang) },
   { key: 'resources' as const, label: t(lang, 'nav.resources'), href: sectionUrl(lang, 'resources') },
 ];
 
-const localizedSection = active === 'home' ? '' : active === 'cv' || active === 'resources' ? active : null;
+const localizedSection = active === 'home' ? '' : active === 'cv' || active === 'statement' || active === 'resources' ? active : null;
 const blogIndex = /^\/(zh|ja)?\/?blog\/$/.test(currentPath) || currentPath === '/blog/';
 const blogArchive = /^\/(zh|ja)?\/?blog\/archive\/$/.test(currentPath) || currentPath === '/blog/archive/';
 const shortCode: Record<Lang, string> = { en: 'EN', zh: '繁', ja: '日' };
-const displayName = settings.displayNames?.[lang] || settings.displayName;
+const displayName = settings.displayName;
 
 function langHref(target: Lang): string {
   if (langTargets?.[target]) return langTargets[target] as string;
-  if (localizedSection !== null) return sectionUrl(target, localizedSection as '' | 'cv' | 'resources');
+  if (localizedSection !== null) return sectionUrl(target, localizedSection as '' | 'cv' | 'statement' | 'resources');
   if (blogIndex) return blogIndexPath(target);
   if (blogArchive) return blogArchivePath(target);
   return currentPath;
@@ -38,9 +39,12 @@ function langHref(target: Lang): string {
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href={sectionUrl(lang, '')} aria-label={settings.titles?.[lang] || settings.title}>
-      <span class="brand-name">{displayName}</span>
-      <span class="brand-sub">WenxuanXu.uk</span>
+    <a class="brand" href={sectionUrl(lang, '')} aria-label={settings.title}>
+      <img class="brand-icon" src="/favicon/apple-touch-icon.png" alt="" width="40" height="40" />
+      <span class="brand-text">
+        <span class="brand-name">{displayName}</span>
+        <span class="brand-sub">wenxuanxu.uk</span>
+      </span>
     </a>
 
     <nav class="main-nav" aria-label="Primary">
