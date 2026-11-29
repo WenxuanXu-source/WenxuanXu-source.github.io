@@ -16,8 +16,10 @@ import MediaView from './views/MediaView';
 import HomeView from './views/HomeView';
 import CVView from './views/CVView';
 import ResourcesView from './views/ResourcesView';
+import ArchiveView from './views/ArchiveView';
 import StatsView from './views/StatsView';
 import SettingsView from './views/SettingsView';
+import { ARCHIVE_SITE, MAIN_SITE, SITES } from './sites';
 
 const TOKEN_KEY = 'wxb-gh-token';
 const REMEMBERED_TOKEN_KEY = 'wxb-gh-token-remembered';
@@ -58,11 +60,12 @@ function clearTokens() {
 }
 
 type Route =
-  | { name: 'dashboard' | 'posts' | 'collections' | 'tags' | 'media' | 'home' | 'cv' | 'resources' | 'settings' | 'stats' }
+  | { name: 'dashboard' | 'archive' | 'posts' | 'collections' | 'tags' | 'media' | 'home' | 'cv' | 'resources' | 'settings' | 'stats' }
   | { name: 'editor'; kind: 'new' | 'edit' | 'draft'; param?: string };
 
 const TITLES: Record<Exclude<Route['name'], 'editor'>, string> = {
-  dashboard: 'Dashboard',
+  dashboard: 'Main Website',
+  archive: 'BnKnArchive',
   posts: 'Posts',
   collections: 'Collections',
   tags: 'Tags',
@@ -80,6 +83,8 @@ function parseRoute(): Route {
   const parts = raw.split('/').filter(Boolean);
   const [view, second, third] = parts;
   switch (view) {
+    case 'archive':
+      return { name: 'archive' };
     case 'posts':
       if (second === 'new') return { name: 'editor', kind: 'new' };
       if (second === 'edit' && third) return { name: 'editor', kind: 'edit', param: decodeURIComponent(third) };
@@ -121,15 +126,15 @@ function LoginScreen({ busy, error, onConnect }: LoginScreenProps) {
     <div className="login-screen">
       <section className="login-intro">
         <span className="kicker">Wenxuan Xu · Administration</span>
-        <h1>A quiet control room<br />for a public notebook.</h1>
+        <h1>A quiet control room<br />for every public site.</h1>
         <div className="rule" />
         <p>
-          The administration interface is a lightweight personal CMS. It reads and writes content
+          The administration interface is a lightweight multi-site CMS. It reads and writes content
           directly through the GitHub API; there is no separate database and no server to maintain.
         </p>
         <p className="small">
-          Posts, pages, resources, and media are committed to <span className="mono">WenxuanXu-source.github.io</span>.
-          GitHub Actions rebuilds and deploys the site after each commit.
+          The main website and BnKnArchive share this login while publishing to their own repositories.
+          GitHub Actions rebuilds the corresponding site after each commit.
         </p>
       </section>
 
@@ -143,7 +148,7 @@ function LoginScreen({ busy, error, onConnect }: LoginScreenProps) {
         >
           <h2>Connect to GitHub</h2>
           <p className="muted">
-            Enter a fine-grained personal access token for this repository.
+            Enter a fine-grained personal access token for the registered site repositories.
           </p>
 
           <div className="notice">
@@ -188,7 +193,7 @@ function LoginScreen({ busy, error, onConnect }: LoginScreenProps) {
             <strong style={{ color: 'var(--text)' }}>Create the token</strong>
             <ol>
               <li>Open GitHub → Settings → Developer settings → Fine-grained tokens.</li>
-              <li>Repository access: <em>Only select repositories</em> → <span className="mono">WenxuanXu-source.github.io</span>.</li>
+              <li>Repository access: <em>Only select repositories</em> → <span className="mono">WenxuanXu-source.github.io</span> and <span className="mono">BnKnArchive</span>.</li>
               <li>Repository permissions: <em>Contents</em> → Read and write. Nothing else is required.</li>
             </ol>
             <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">
@@ -438,9 +443,16 @@ export default function AdminApp() {
 
   const navItems: Array<{ group: string; items: Array<{ label: string; name: Route['name']; hash: string; count?: number }> }> = [
     {
-      group: 'Content',
+      group: 'Websites',
+      items: SITES.map((site) => ({
+        label: site.kind === 'main' ? 'Main website' : site.name,
+        name: site.kind === 'main' ? 'dashboard' : 'archive',
+        hash: site.kind === 'main' ? '#/dashboard' : '#/archive',
+      })),
+    },
+    {
+      group: 'Main website content',
       items: [
-        { label: 'Dashboard', name: 'dashboard', hash: '#/dashboard' },
         { label: 'Posts', name: 'posts', hash: '#/posts', count: data.posts.length + draftCount },
         { label: 'Collections', name: 'collections', hash: '#/collections', count: data.collections.length },
         { label: 'Tags', name: 'tags', hash: '#/tags', count: data.tags.length },
@@ -448,7 +460,7 @@ export default function AdminApp() {
       ],
     },
     {
-      group: 'Pages',
+      group: 'Main website pages',
       items: [
         { label: 'Front Page', name: 'home', hash: '#/home' },
         { label: 'Curriculum Vitae', name: 'cv', hash: '#/cv' },
@@ -456,7 +468,7 @@ export default function AdminApp() {
       ],
     },
     {
-      group: 'System',
+      group: 'Main website system',
       items: [
         { label: 'Statistics', name: 'stats', hash: '#/stats' },
         { label: 'Settings', name: 'settings', hash: '#/settings' },
@@ -497,9 +509,9 @@ export default function AdminApp() {
           <div className="admin-sidebar-foot">
             <div className="connection-line">
               <span className="dot ok" />
-              <span>{connection.login} · Contents write</span>
+              <span>{connection.login} · Shared GitHub access</span>
             </div>
-            <a href="https://www.wenxuanxu.uk" target="_blank" rel="noopener noreferrer">View public site ↗</a>
+            <a href={route.name === 'archive' ? ARCHIVE_SITE.publicUrl : MAIN_SITE.publicUrl} target="_blank" rel="noopener noreferrer">View public site ↗</a>
             <button type="button" onClick={toggleTheme}>Toggle theme</button>
             <button type="button" onClick={logout}>Sign out</button>
           </div>
@@ -515,14 +527,19 @@ export default function AdminApp() {
             <h1>{title}</h1>
             <span className="spacer" />
             <button className="btn btn-ghost btn-sm" type="button" onClick={toggleTheme}>Theme</button>
-            <button className="btn btn-ghost btn-sm" type="button" onClick={() => void refresh(false)} disabled={refreshing}>
-              {refreshing ? 'Refreshing…' : 'Refresh'}
-            </button>
-            <button className="btn btn-solid btn-sm" type="button" onClick={() => navigate('#/posts/new')}>New post</button>
+            {route.name !== 'archive' && (
+              <>
+                <button className="btn btn-ghost btn-sm" type="button" onClick={() => void refresh(false)} disabled={refreshing}>
+                  {refreshing ? 'Refreshing…' : 'Refresh'}
+                </button>
+                <button className="btn btn-solid btn-sm" type="button" onClick={() => navigate('#/posts/new')}>New post</button>
+              </>
+            )}
           </header>
 
           <main className="admin-content">
             {route.name === 'dashboard' && <Dashboard />}
+            {route.name === 'archive' && <ArchiveView />}
             {route.name === 'posts' && <PostsView />}
             {route.name === 'editor' && <PostEditor key={`${route.kind}-${route.param || 'new'}`} kind={route.kind} param={route.param} />}
             {route.name === 'collections' && <CollectionsView />}

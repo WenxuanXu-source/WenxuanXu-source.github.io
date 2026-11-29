@@ -1,6 +1,8 @@
-export const OWNER = 'WenxuanXu-source';
-export const REPO = 'WenxuanXu-source.github.io';
-export const BRANCH = 'main';
+import { MAIN_SITE, type SiteRegistration } from './sites';
+
+export const OWNER = MAIN_SITE.owner;
+export const REPO = MAIN_SITE.repo;
+export const BRANCH = MAIN_SITE.branch;
 export const REPO_URL = `https://github.com/${OWNER}/${REPO}`;
 export const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new';
 
@@ -116,9 +118,13 @@ export interface Connection {
   push: boolean;
 }
 
+export async function verifySiteAccess(site: SiteRegistration): Promise<RepoInfo> {
+  return request<RepoInfo>(`/repos/${site.owner}/${site.repo}`);
+}
+
 export async function verifyConnection(): Promise<Connection> {
   const user = await request<{ login: string }>('/user');
-  const repo = await request<RepoInfo>(`/repos/${OWNER}/${REPO}`);
+  const repo = await verifySiteAccess(MAIN_SITE);
   return { login: user.login, repo, push: Boolean(repo.permissions?.push) };
 }
 
@@ -164,9 +170,9 @@ export function encodeBase64(text: string): string {
   return btoa(binary);
 }
 
-export async function getFile(path: string): Promise<FileData> {
+export async function getSiteFile(site: SiteRegistration, path: string): Promise<FileData> {
   const data = await request<{ content: string; sha: string; size: number; type: string } | TreeEntry[]>(
-    `/repos/${OWNER}/${REPO}/contents/${encodePath(path)}?ref=${BRANCH}`,
+    `/repos/${site.owner}/${site.repo}/contents/${encodePath(path)}?ref=${encodeURIComponent(site.branch)}`,
   );
   if (Array.isArray(data)) {
     throw new GitHubError('validation', `Expected a file but found a directory at ${path}.`);
@@ -174,11 +180,16 @@ export async function getFile(path: string): Promise<FileData> {
   return { sha: data.sha, text: decodeBase64(data.content), size: data.size };
 }
 
+export async function getFile(path: string): Promise<FileData> {
+  return getSiteFile(MAIN_SITE, path);
+}
+
 export interface WriteResult {
   sha: string;
 }
 
-export async function putFile(
+export async function putSiteFile(
+  site: SiteRegistration,
   path: string,
   content: string,
   message: string,
@@ -186,12 +197,9 @@ export async function putFile(
   isBase64 = false,
 ): Promise<WriteResult> {
   if (sha) {
-    // GitHub silently creates the file when a supplied sha no longer matches a
-    // deleted path. That is how a deleted essay came back to life: a stale card
-    // in a collection was "removed", and the write re-created the file. A call
-    // that claims to modify an existing file must prove it is still there.
+    // An update must not silently recreate a file deleted since the editor loaded it.
     try {
-      await getFile(path);
+      await getSiteFile(site, path);
     } catch (error) {
       if (error instanceof GitHubError && error.kind === 'notfound') {
         throw new GitHubError(
@@ -206,14 +214,24 @@ export async function putFile(
   const body: Record<string, string> = {
     message,
     content: isBase64 ? content : encodeBase64(content),
-    branch: BRANCH,
+    branch: site.branch,
   };
   if (sha) body.sha = sha;
   const result = await request<{ content: { sha: string } }>(
-    `/repos/${OWNER}/${REPO}/contents/${encodePath(path)}`,
+    `/repos/${site.owner}/${site.repo}/contents/${encodePath(path)}`,
     { method: 'PUT', body: JSON.stringify(body) },
   );
   return { sha: result.content.sha };
+}
+
+export async function putFile(
+  path: string,
+  content: string,
+  message: string,
+  sha?: string,
+  isBase64 = false,
+): Promise<WriteResult> {
+  return putSiteFile(MAIN_SITE, path, content, message, sha, isBase64);
 }
 
 export async function deleteFile(path: string, sha: string, message: string): Promise<void> {

@@ -7,18 +7,26 @@ const ROOT = process.env.MOCK_REPO_ROOT || process.cwd();
 const PORT = Number(process.env.MOCK_PORT || 8787);
 const OWNER = 'WenxuanXu-source';
 const REPO = 'WenxuanXu-source.github.io';
+const ARCHIVE_REPO = 'BnKnArchive';
+const ARCHIVE_ROOT = process.env.MOCK_ARCHIVE_ROOT || path.join(ROOT, 'BnKnArchive');
 const BRANCH = 'main';
 const SKIP = new Set(['.git', 'node_modules', 'dist', '.astro', '.DS_Store']);
+
+function repositoryRoot(owner, repo) {
+  if (owner === OWNER && repo === REPO) return ROOT;
+  if (owner === OWNER && repo === ARCHIVE_REPO) return ARCHIVE_ROOT;
+  return null;
+}
 
 function shaOf(buffer) {
   return crypto.createHash('sha1').update(buffer).digest('hex');
 }
 
-function safePath(raw) {
+function safePath(raw, root) {
   const decoded = decodeURIComponent(raw);
   const normalized = path.normalize(decoded).replace(/^([/\\])+/, '');
-  const absolute = path.join(ROOT, normalized);
-  if (!absolute.startsWith(ROOT + path.sep) && absolute !== ROOT) {
+  const absolute = path.join(root, normalized);
+  if (!absolute.startsWith(root + path.sep) && absolute !== root) {
     throw Object.assign(new Error('Invalid path'), { status: 400 });
   }
   return { absolute, relative: normalized.split(path.sep).join('/') };
@@ -95,12 +103,13 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (pathname === `/repos/${OWNER}/${REPO}` && req.method === 'GET') {
+    const repoMatch = pathname.match(/^\/repos\/([^/]+)\/([^/]+)$/);
+    if (repoMatch && req.method === 'GET' && repositoryRoot(repoMatch[1], repoMatch[2])) {
       send(res, 200, {
-        full_name: `${OWNER}/${REPO}`,
+        full_name: `${repoMatch[1]}/${repoMatch[2]}`,
         private: false,
         default_branch: BRANCH,
-        html_url: `https://github.com/${OWNER}/${REPO}`,
+        html_url: `https://github.com/${repoMatch[1]}/${repoMatch[2]}`,
         permissions: { admin: false, maintain: false, push: true, triage: true, pull: true },
       });
       return;
@@ -111,17 +120,27 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const treeMatch = pathname.match(/^\/repos\/[^/]+\/[^/]+\/git\/trees\/([^/]+)$/);
+    const treeMatch = pathname.match(/^\/repos\/([^/]+)\/([^/]+)\/git\/trees\/([^/]+)$/);
     if (treeMatch && req.method === 'GET') {
+      const root = repositoryRoot(treeMatch[1], treeMatch[2]);
+      if (!root) {
+        send(res, 404, { message: 'Not Found' });
+        return;
+      }
       const tree = [];
-      walk(ROOT, '', tree);
+      walk(root, '', tree);
       send(res, 200, { sha: 'mock-tree', tree, truncated: false });
       return;
     }
 
-    const contentsMatch = pathname.match(/^\/repos\/[^/]+\/[^/]+\/contents\/(.*)$/);
+    const contentsMatch = pathname.match(/^\/repos\/([^/]+)\/([^/]+)\/contents\/(.*)$/);
     if (contentsMatch) {
-      const { absolute, relative } = safePath(contentsMatch[1]);
+      const root = repositoryRoot(contentsMatch[1], contentsMatch[2]);
+      if (!root) {
+        send(res, 404, { message: 'Not Found' });
+        return;
+      }
+      const { absolute, relative } = safePath(contentsMatch[3], root);
 
       if (req.method === 'GET') {
         if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
@@ -189,5 +208,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Mock GitHub API listening on http://127.0.0.1:${PORT} (root: ${ROOT})`);
+  console.log(`Mock GitHub API listening on http://127.0.0.1:${PORT} (main: ${ROOT}; archive: ${ARCHIVE_ROOT})`);
 });
