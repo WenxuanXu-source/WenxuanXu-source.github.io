@@ -1,0 +1,167 @@
+---
+import '../styles/global.css';
+import { getSettings } from '../lib/content';
+import { LANGS, LANG_HTML, type Lang } from '../lib/types';
+import { absoluteUrl } from '../lib/url';
+import { t } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path: string;
+  alternates?: Partial<Record<Lang, string>>;
+  skipLabel?: string;
+  bodyClass?: string;
+  homeRedirect?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  path,
+  alternates,
+  skipLabel,
+  bodyClass = '',
+  homeRedirect = false,
+  noindex = false,
+} = Astro.props;
+
+const settings = getSettings();
+const siteTitle = settings.titles?.[lang] || settings.title;
+const canonical = absoluteUrl(path);
+const pageTitle = title;
+const socialImage = absoluteUrl('/images/og-network.png');
+const htmlLang = LANG_HTML[lang];
+const ogLocale: Record<Lang, string> = { en: 'en_GB', zh: 'zh_TW', ja: 'ja_JP' };
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Wenxuan Xu',
+    alternateName: '徐文軒',
+    url: absoluteUrl('/'),
+    email: 'mailto:bunkenjo@gmail.com',
+    affiliation: { '@type': 'CollegeOrUniversity', name: 'Peking University' },
+    sameAs: ['https://orcid.org/0009-0004-0671-2276', 'https://github.com/WenxuanXu-source'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: siteTitle,
+    url: absoluteUrl('/'),
+    inLanguage: ['en', 'zh-Hant', 'ja'],
+  },
+];
+---
+
+<!doctype html>
+<html lang={htmlLang} data-theme="dark" data-default-theme="dark" data-page-lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+
+    <meta property="og:site_name" content={siteTitle} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {LANGS.filter((item) => item !== lang).map((item) => (
+      <meta property="og:locale:alternate" content={ogLocale[item]} />
+    ))}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+
+    <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/images/portrait-sardis-2026.webp" fetchpriority="high" />
+
+    {alternates && LANGS.map((item) => (
+      alternates[item] && (
+        <link
+          rel="alternate"
+          hreflang={item === 'zh' ? 'zh-Hant' : item}
+          href={absoluteUrl(alternates[item] as string)}
+        />
+      )
+    ))}
+    {alternates && <link rel="alternate" hreflang="x-default" href={absoluteUrl(alternates.en || path)} />}
+
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(block)}></script>
+    ))}
+
+    {homeRedirect && (
+      <script is:inline define:vars={{ lang }}>
+        (function () {
+          try {
+            var pref = localStorage.getItem('wxb-lang');
+            if (
+              (pref === 'en' || pref === 'zh' || pref === 'ja') &&
+              pref !== lang &&
+              location.search.indexOf('nolang=1') === -1
+            ) {
+              var target = pref === 'en' ? '/' : '/' + pref + '/';
+              if (location.pathname !== target) location.replace(target);
+            }
+          } catch (error) {}
+        })();
+      </script>
+    )}
+
+    <script is:inline>
+      (function () {
+        try {
+          localStorage.setItem('wxb-theme', 'dark');
+        } catch (error) {}
+      })();
+    </script>
+
+    {settings.analytics.cloudflareToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: settings.analytics.cloudflareToken })}
+      ></script>
+    )}
+  </head>
+  <body class={`landing-body ${bodyClass}`.trim()}>
+    <a class="skip-link" href="#network">{skipLabel || t(lang, 'site.skip')}</a>
+    <main id="main">
+      <slot />
+    </main>
+
+    <script>
+      (() => {
+        document.addEventListener('click', (event) => {
+          const target = event.target as Element | null;
+          const langLink = target?.closest<HTMLAnchorElement>('[data-lang-link]');
+          if (!langLink) return;
+          try {
+            localStorage.setItem('wxb-lang', langLink.dataset.langLink || 'en');
+          } catch {
+            /* Storage may be unavailable. */
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,478 @@
+---
+import MinimalLayout from '../layouts/MinimalLayout.astro';
+import Constellation from './Constellation.astro';
+import { SITE_NODES, type SiteNode, type SiteNodeStatus } from '../lib/sites';
+import { LANDING } from '../lib/landing';
+import { LANGS, LANG_SHORT, type Lang } from '../lib/types';
+import '../styles/landing.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = LANDING[lang];
+const alternates: Record<Lang, string> = { en: '/', zh: '/zh/', ja: '/ja/' };
+const path = alternates[lang];
+
+const counts: Record<SiteNodeStatus, number> = {
+  live: SITE_NODES.filter((node) => node.status === 'live').length,
+  building: SITE_NODES.filter((node) => node.status === 'building').length,
+  restricted: SITE_NODES.filter((node) => node.status === 'restricted').length,
+};
+
+function pad(index: number): string {
+  return String(index + 1).padStart(2, '0');
+}
+
+function aliasFor(node: SiteNode): string {
+  return lang === 'en' ? node.names.zh : node.names.en;
+}
+
+const indexed = SITE_NODES.map((node, index) => ({ node, index }));
+const byStatus: Record<SiteNodeStatus, typeof indexed> = {
+  live: indexed.filter((item) => item.node.status === 'live'),
+  building: indexed.filter((item) => item.node.status === 'building'),
+  restricted: indexed.filter((item) => item.node.status === 'restricted'),
+};
+
+/* Orbit radii and sweeps, chosen so that no two nodes touch on a 640px map:
+   five live nodes innermost, the rest of the live ring, then build, then the
+   restricted outer ring. Angles are hand-offset per ring for asymmetry. */
+const rings: Array<{ items: typeof indexed; radius: number; offset: number; step: number }> = [
+  { items: byStatus.live.slice(0, 5), radius: 18, offset: -90, step: 72 },
+  { items: byStatus.live.slice(5), radius: 28, offset: -68, step: 45 },
+  { items: byStatus.building, radius: 37, offset: -72, step: 90 },
+  { items: byStatus.restricted, radius: 44, offset: -48, step: 120 },
+];
+
+function round(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+const placed: Array<{ node: SiteNode; index: number; x: number; y: number }> = [];
+for (const ring of rings) {
+  ring.items.forEach((item, position) => {
+    const angle = ((ring.offset + position * ring.step) * Math.PI) / 180;
+    placed.push({
+      node: item.node,
+      index: item.index,
+      x: round(50 + ring.radius * Math.cos(angle)),
+      y: round(50 + ring.radius * Math.sin(angle)),
+    });
+  });
+}
+const ordered = [...placed].sort((a, b) => a.index - b.index);
+
+function edgeClass(x: number, y: number): string {
+  return [x > 78 ? 'is-right' : '', x < 22 ? 'is-left' : '', y > 72 ? 'is-above' : '']
+    .filter(Boolean)
+    .join(' ');
+}
+
+const first = SITE_NODES[0];
+const barHeights = [34, 58, 46, 72, 40, 84, 52, 66, 44, 78, 56, 70];
+const meta = copy.meta;
+const uplink = meta.find((item) => item.href?.startsWith('mailto:'));
+
+const stats = [
+  { value: SITE_NODES.length, label: copy.stats.nodes },
+  { value: counts.live, label: copy.stats.live },
+  { value: counts.building, label: copy.stats.building },
+  { value: counts.restricted, label: copy.stats.restricted },
+];
+---
+
+<MinimalLayout
+  lang={lang}
+  title={copy.title}
+  description={copy.description}
+  path={path}
+  alternates={alternates}
+  skipLabel={copy.skip}
+  homeRedirect={lang === 'en'}
+>
+  <div class="lx-page">
+    <header class="lx-bar">
+      <a class="lx-brand" href={path} aria-label={copy.nameLatin}>
+        <span class="lx-seal" aria-hidden="true">徐</span>
+        <span class="lx-brand-text">
+          WENXUANXU.UK
+          <span>PERSONAL NETWORK</span>
+        </span>
+      </a>
+      <p class="lx-sys">
+        <i class="lx-led" aria-hidden="true"></i>
+        {copy.systemLine}
+      </p>
+      <div class="lx-controls">
+        <span class="lx-clock">
+          <time data-clock>--:--:--</time>
+          <em>UTC+8</em>
+        </span>
+        <nav class="lx-langs" aria-label="Language">
+          {LANGS.map((item) => (
+            <a
+              href={alternates[item]}
+              hreflang={item === 'zh' ? 'zh-Hant' : item}
+              data-lang-link={item}
+              aria-current={item === lang ? 'true' : undefined}
+            >
+              {LANG_SHORT[item]}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <section class="op" id="operator" aria-labelledby="operator-name">
+      <Constellation seed="landing-2026" count={46} class="op-stars" />
+
+      <div class="op-copy">
+        <p class="lx-kicker">
+          <span class="kicker-line" aria-hidden="true"></span>
+          {copy.kicker}
+          <span class="kicker-code">WX-001</span>
+        </p>
+        <h1 class="op-name" id="operator-name">
+          <span class="op-name-latin">{copy.nameLatin}</span>
+          <span class="op-name-cjk" lang="zh-Hant">{copy.nameCjk}</span>
+        </h1>
+        <p class="op-role">{copy.role}</p>
+        <p class="op-bio">{copy.bio}</p>
+
+        <dl class="op-meta">
+          {meta.map((item) => (
+            <div>
+              <dt>{item.label}</dt>
+              <dd>
+                {item.href ? (
+                  <a href={item.href} rel={item.href.startsWith('mailto:') ? undefined : 'me'}>{item.value}</a>
+                ) : (
+                  item.value
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div class="op-actions">
+          <a class="lx-btn" href="#network">
+            {copy.ctaNetwork}
+            <span aria-hidden="true">↓</span>
+          </a>
+          {uplink?.href && (
+            <a class="lx-btn is-ghost" href={uplink.href}>
+              {copy.ctaUplink}
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+
+      <figure class="op-portrait" data-portrait>
+        <div class="portrait-frame">
+          <img
+            src="/images/portrait-sardis-2026.webp"
+            width="1100"
+            height="1100"
+            alt={copy.portraitAlt}
+            fetchpriority="high"
+            decoding="async"
+          />
+          <span class="portrait-wash" aria-hidden="true"></span>
+          <span class="portrait-grid" aria-hidden="true"></span>
+          <span class="portrait-scan" aria-hidden="true"></span>
+          <span class="portrait-corner c-tl" aria-hidden="true"></span>
+          <span class="portrait-corner c-tr" aria-hidden="true"></span>
+          <span class="portrait-corner c-bl" aria-hidden="true"></span>
+          <span class="portrait-corner c-br" aria-hidden="true"></span>
+          <span class="portrait-tag">
+            <i aria-hidden="true"></i>
+            REC
+          </span>
+          <span class="portrait-code">WX-001</span>
+          <span class="portrait-coord">{copy.portraitCoords}</span>
+          <span class="portrait-barcode" aria-hidden="true"></span>
+        </div>
+        <figcaption>
+          <span>{copy.portraitCaption}</span>
+          <span>{copy.portraitId}</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="network" id="network" aria-labelledby="network-title">
+      <div class="net-head">
+        <div>
+          <p class="lx-kicker">
+            <span class="kicker-line" aria-hidden="true"></span>
+            {copy.networkKicker}
+          </p>
+          <h2 class="net-title" id="network-title">
+            {copy.networkTitle}
+            <span class="net-count">{String(SITE_NODES.length).padStart(2, '0')}</span>
+          </h2>
+        </div>
+        <div class="net-brief">
+          <p class="net-intro">{copy.networkIntro}</p>
+          <ul class="net-stats">
+            {stats.map((stat) => (
+              <li>
+                <b>{String(stat.value).padStart(2, '0')}</b>
+                {stat.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="network-deck" data-network-deck>
+        <div class="net-map">
+          <div class="map-frame">
+            <svg class="map-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <circle class="map-ring" cx="50" cy="50" r="18" vector-effect="non-scaling-stroke"></circle>
+              <circle class="map-ring" cx="50" cy="50" r="28" vector-effect="non-scaling-stroke"></circle>
+              <circle class="map-ring" cx="50" cy="50" r="37" vector-effect="non-scaling-stroke"></circle>
+              <circle class="map-ring" cx="50" cy="50" r="44" vector-effect="non-scaling-stroke"></circle>
+              {ordered.map((item, position) => (
+                <line
+                  class={`map-link tone-${item.node.status}`}
+                  x1="50"
+                  y1="50"
+                  x2={item.x}
+                  y2={item.y}
+                  vector-effect="non-scaling-stroke"
+                  data-link={pad(item.index)}
+                  style={`--delay:${(position * 0.31).toFixed(2)}s`}
+                ></line>
+              ))}
+            </svg>
+            <span class="map-sweep" aria-hidden="true"></span>
+            <span class="map-grid" aria-hidden="true"></span>
+            <span class="map-reticle" aria-hidden="true"></span>
+            <div class="map-hub" aria-hidden="true">
+              <span>徐</span>
+              <em>{copy.hubLabel}</em>
+            </div>
+
+            {ordered.map((item) => (
+              <a
+                class:list={['map-node', `tone-${item.node.status}`, item.index === 0 && 'is-active']}
+                href={item.node.url}
+                target="_blank"
+                rel="noopener"
+                style={`--x:${item.x}%;--y:${item.y}%`}
+                data-node
+                data-index={pad(item.index)}
+                data-status={item.node.status}
+                data-name={item.node.names[lang]}
+                data-alias={aliasFor(item.node)}
+                data-domain={item.node.domain}
+                data-blurb={item.node.blurbs[lang]}
+                data-spec={item.node.spec}
+                data-status-label={copy.status[item.node.status]}
+                data-url={item.node.url}
+                aria-label={`N-${pad(item.index)} · ${item.node.names[lang]} · ${item.node.domain}`}
+              >
+                <span class="map-dot" aria-hidden="true"></span>
+                <span class="map-id">N-{pad(item.index)}</span>
+                <span class={`map-tip ${edgeClass(item.x, item.y)}`} aria-hidden="true">{item.node.names[lang]}</span>
+              </a>
+            ))}
+          </div>
+          <p class="map-hint">
+            <span aria-hidden="true">◎</span>
+            {copy.selectHint}
+          </p>
+        </div>
+
+        <aside class="readout" data-readout data-status={first.status} aria-label={copy.readoutTitle}>
+          <div class="ro-top">
+            <span class="ro-title">{copy.readoutTitle}</span>
+            <span class="ro-index" data-ro-index>N-01</span>
+          </div>
+          <div class="ro-status">
+            <i aria-hidden="true"></i>
+            <span data-ro-status>{copy.status[first.status]}</span>
+          </div>
+          <h3 class="ro-name" data-ro-name>{first.names[lang]}</h3>
+          <p class="ro-alias" data-ro-alias>{aliasFor(first)}</p>
+          <p class="ro-domain" data-ro-domain>{first.domain}</p>
+          <p class="ro-blurb" data-ro-blurb>{first.blurbs[lang]}</p>
+          <div class="ro-row">
+            <span>SPEC</span>
+            <b data-ro-spec>{first.spec}</b>
+          </div>
+          <div class="ro-row">
+            <span>SIGNAL</span>
+            <span class="ro-bars" aria-hidden="true">
+              {barHeights.map((height) => (
+                <i data-signal-bar style={`height:${height}%`}></i>
+              ))}
+            </span>
+          </div>
+          <a class="ro-open" data-ro-link href={first.url} target="_blank" rel="noopener">
+            {copy.ctaNode}
+            <span aria-hidden="true">↗</span>
+          </a>
+        </aside>
+      </div>
+
+      <div class="register">
+        <div class="reg-head">
+          <h3>{copy.registerTitle}</h3>
+          <span>{copy.registerNote}</span>
+        </div>
+        <ol class="reg-list">
+          {SITE_NODES.map((node, index) => (
+            <li>
+              <a
+                class:list={['reg-row', index === 0 && 'is-active']}
+                href={node.url}
+                target="_blank"
+                rel="noopener"
+                data-node-row
+                data-index={pad(index)}
+              >
+                <span class="reg-id">N-{pad(index)}</span>
+                <span class="reg-name">
+                  {node.names[lang]}
+                  <em>{aliasFor(node)}</em>
+                </span>
+                <span class="reg-domain">{node.domain}</span>
+                <span class={`reg-status tone-${node.status}`}>
+                  <i aria-hidden="true"></i>
+                  {copy.status[node.status]}
+                </span>
+                <span class="reg-spec">{node.spec}</span>
+                <span class="reg-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <footer class="lx-footer">
+      <span>© {new Date().getFullYear()} {copy.nameLatin}</span>
+      <span class="lx-footer-sys">
+        <i aria-hidden="true"></i>
+        {copy.footerNote}
+      </span>
+      <span>WENXUANXU.UK · REDUCED INTERFACE / V2</span>
+    </footer>
+  </div>
+</MinimalLayout>
+
+<script>
+  (() => {
+    const deck = document.querySelector<HTMLElement>('[data-network-deck]');
+    if (deck) {
+      const readout = deck.querySelector<HTMLElement>('[data-readout]');
+      const link = deck.querySelector<HTMLAnchorElement>('[data-ro-link]');
+      const roIndex = deck.querySelector<HTMLElement>('[data-ro-index]');
+      const roStatus = deck.querySelector<HTMLElement>('[data-ro-status]');
+      const roName = deck.querySelector<HTMLElement>('[data-ro-name]');
+      const roAlias = deck.querySelector<HTMLElement>('[data-ro-alias]');
+      const roDomain = deck.querySelector<HTMLElement>('[data-ro-domain]');
+      const roBlurb = deck.querySelector<HTMLElement>('[data-ro-blurb]');
+      const roSpec = deck.querySelector<HTMLElement>('[data-ro-spec]');
+
+      if (readout && link && roIndex && roStatus && roName && roAlias && roDomain && roBlurb && roSpec) {
+        const nodes = Array.from(deck.querySelectorAll<HTMLAnchorElement>('[data-node]'));
+        const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-node-row]'));
+        const lines = Array.from(deck.querySelectorAll<SVGLineElement>('[data-link]'));
+        const bars = Array.from(deck.querySelectorAll<HTMLElement>('[data-signal-bar]'));
+        const byIndex = new Map(nodes.map((node) => [node.dataset.index || '', node]));
+
+        const hash = (text: string): number => {
+          let value = 2166136261 >>> 0;
+          for (let index = 0; index < text.length; index += 1) {
+            value ^= text.charCodeAt(index);
+            value = Math.imul(value, 16777619) >>> 0;
+          }
+          return value >>> 0;
+        };
+
+        const paintSignal = (seed: string) => {
+          let state = hash(seed);
+          bars.forEach((bar) => {
+            state = Math.imul(state ^ (state >>> 15), 2246822519) >>> 0;
+            bar.style.height = `${24 + (state % 68)}%`;
+            bar.style.animationDelay = `-${((state % 9) / 10).toFixed(1)}s`;
+          });
+        };
+
+        const select = (node: HTMLAnchorElement) => {
+          const index = node.dataset.index || '';
+          roIndex.textContent = `N-${index}`;
+          roStatus.textContent = node.dataset.statusLabel || '';
+          roName.textContent = node.dataset.name || '';
+          roAlias.textContent = node.dataset.alias || '';
+          roDomain.textContent = node.dataset.domain || '';
+          roBlurb.textContent = node.dataset.blurb || '';
+          roSpec.textContent = node.dataset.spec || '';
+          readout.dataset.status = node.dataset.status || 'live';
+          link.href = node.dataset.url || '#';
+          nodes.forEach((item) => item.classList.toggle('is-active', item.dataset.index === index));
+          rows.forEach((item) => item.classList.toggle('is-active', item.dataset.index === index));
+          lines.forEach((item) => item.classList.toggle('is-active', item.dataset.link === index));
+          paintSignal(`${index}-${node.dataset.name || ''}`);
+        };
+
+        nodes.forEach((node) => {
+          node.addEventListener('pointerenter', () => select(node));
+          node.addEventListener('focus', () => select(node));
+        });
+
+        rows.forEach((row) => {
+          const node = byIndex.get(row.dataset.index || '');
+          if (!node) return;
+          row.addEventListener('pointerenter', () => select(node));
+          row.addEventListener('focus', () => select(node));
+        });
+
+        paintSignal('01');
+      }
+    }
+
+    const clock = document.querySelector<HTMLElement>('[data-clock]');
+    if (clock) {
+      const formatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Shanghai',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+      const tick = () => {
+        clock.textContent = formatter.format(new Date());
+      };
+      tick();
+      window.setInterval(tick, 1000);
+    }
+
+    const portrait = document.querySelector<HTMLElement>('[data-portrait]');
+    if (
+      portrait &&
+      window.matchMedia('(pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      const frame = portrait.querySelector<HTMLElement>('.portrait-frame');
+      if (frame) {
+        portrait.addEventListener('pointermove', (event) => {
+          const rect = frame.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          frame.style.setProperty('--tilt-x', `${(-y * 3.2).toFixed(2)}deg`);
+          frame.style.setProperty('--tilt-y', `${(x * 4.2).toFixed(2)}deg`);
+        });
+        portrait.addEventListener('pointerleave', () => {
+          frame.style.setProperty('--tilt-x', '0deg');
+          frame.style.setProperty('--tilt-y', '0deg');
+        });
+      }
+    }
+  })();
+</script>

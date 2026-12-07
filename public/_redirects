@@ -1,0 +1,30 @@
+/blog / 301
+/blog/* / 301
+/cv / 301
+/cv/* / 301
+/statement / 301
+/statement/* / 301
+/resources / 301
+/resources/* / 301
+/admin / 301
+/admin/* / 301
+/rss.xml / 301
+/search-index.json / 301
+
+/zh/blog /zh/ 301
+/zh/blog/* /zh/ 301
+/zh/cv /zh/ 301
+/zh/cv/* /zh/ 301
+/zh/statement /zh/ 301
+/zh/statement/* /zh/ 301
+/zh/resources /zh/ 301
+/zh/resources/* /zh/ 301
+
+/ja/blog /ja/ 301
+/ja/blog/* /ja/ 301
+/ja/cv /ja/ 301
+/ja/cv/* /ja/ 301
+/ja/statement /ja/ 301
+/ja/statement/* /ja/ 301
+/ja/resources /ja/ 301
+/ja/resources/* /ja/ 301

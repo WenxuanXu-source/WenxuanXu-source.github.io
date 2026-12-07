@@ -1,10 +1,10 @@
 {
-  "title": "Wenxuan Xu's Blog",
+  "title": "Wenxuan Xu",
   "displayName": "Wenxuan Xu",
   "titles": {
-    "en": "Wenxuan Xu's Blog",
-    "zh": "徐文軒的博客",
-    "ja": "徐文軒のブログ"
+    "en": "Wenxuan Xu",
+    "zh": "徐文軒",
+    "ja": "徐文軒"
   },
   "displayNames": {
     "en": "Wenxuan Xu",
@@ -17,14 +17,14 @@
   "github": "https://github.com/WenxuanXu-source",
   "defaultCover": "/images/default-cover.svg",
   "descriptions": {
-    "en": "Essays, reading notes, and a shelf of digital research resources in the Chinese humanities.",
-    "zh": "中國人文學領域的文章、閱讀札記，以及一份數位研究資源書目。",
-    "ja": "中国人文諸学の論考、読書ノート、そしてデジタル研究資料の書棚。"
+    "en": "A personal academic network: one operator, twenty sites, and a reduced interface for entering them.",
+    "zh": "個人學術網絡：一人、二十站，以及一個精簡的進入介面。",
+    "ja": "個人学術ネットワーク。一人、二十のサイト、そして簡素な入口。"
   },
   "footer": {
-    "en": "Essays, reading notes, and a shelf of research resources.",
-    "zh": "文章、閱讀札記，以及一份研究資源書目。",
-    "ja": "論考、読書ノート、そして研究資料の書棚。"
+    "en": "Portrait and site network.",
+    "zh": "人物形象與站群導航。",
+    "ja": "人物像とサイトネットワーク。"
   },
   "analytics": {
     "cloudflareToken": ""

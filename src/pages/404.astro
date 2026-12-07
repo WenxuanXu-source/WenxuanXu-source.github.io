@@ -1,25 +1,48 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { blogIndexPath, sectionUrl } from '../lib/url';
-import { t } from '../lib/i18n';
+import MinimalLayout from '../layouts/MinimalLayout.astro';
+import { LANDING } from '../lib/landing';
+import '../styles/landing.css';
 
-const lang = 'en' as const;
+const copy = LANDING.en;
 ---
 
-<BaseLayout
-  lang={lang}
-  title={t(lang, 'notFound.title')}
-  description={t(lang, 'notFound.text')}
+<MinimalLayout
+  lang="en"
+  title="Signal lost — Wenxuan Xu"
+  description="This route is not part of the current interface. Return to the network."
   path="/404/"
   noindex
 >
-  <div class="container not-found">
-    <p class="code">404</p>
-    <h1>{t(lang, 'notFound.title')}</h1>
-    <p>{t(lang, 'notFound.text')}</p>
-    <div class="cv-actions">
-      <a class="btn btn-solid" href={sectionUrl(lang, '')}>{t(lang, 'notFound.back')}</a>
-      <a class="btn btn-ghost" href={blogIndexPath(lang)}>{t(lang, 'nav.blog')}</a>
-    </div>
+  <div class="lx-page">
+    <header class="lx-bar">
+      <a class="lx-brand" href="/" aria-label={copy.nameLatin}>
+        <span class="lx-seal" aria-hidden="true">徐</span>
+        <span class="lx-brand-text">
+          WENXUANXU.UK
+          <span>PERSONAL NETWORK</span>
+        </span>
+      </a>
+    </header>
+
+    <section class="lx-404">
+      <p class="lx-kicker">
+        <span class="kicker-line" aria-hidden="true"></span>
+        ERROR // 404
+      </p>
+      <h1>Signal lost<span aria-hidden="true">.</span></h1>
+      <p>
+        This route is not part of the current interface. The archive remains stored; the network is
+        still online.
+      </p>
+      <div class="op-actions">
+        <a class="lx-btn" href="/">
+          Return to the network
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <p class="lx-404-meta">
+        NODE 00 · ROUTE NOT INDEXED · <a href="/zh/">繁中</a> / <a href="/ja/">日本語</a>
+      </p>
+    </section>
   </div>
-</BaseLayout>
+</MinimalLayout>
