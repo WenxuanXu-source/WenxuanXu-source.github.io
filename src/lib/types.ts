@@ -78,7 +78,7 @@ export interface HeroContent {
   photoAlt: string;
 }
 
-export type HomeSection = 'about' | 'interests' | 'latest' | 'collections' | 'resources';
+export type HomeSection = 'about' | 'interests' | 'latest' | 'collections' | 'resources' | 'sites';
 
 export interface HomeContent {
   hero: HeroContent;

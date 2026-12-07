@@ -13,6 +13,7 @@ const SECTION_LABELS: Record<HomeSection, string> = {
   latest: 'Latest essays',
   collections: 'Collections',
   resources: 'Featured resources',
+  sites: 'Site network',
 };
 
 export default function HomeView() {

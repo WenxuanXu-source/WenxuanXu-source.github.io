@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Constellation from '../components/Constellation.astro';
 import SectionHead from '../components/SectionHead.astro';
 import PostPlate from '../components/PostPlate.astro';
+import SiteNav from '../components/SiteNav.astro';
 import { getCollectionSummaries, getFeaturedHome, getPublicPosts, getResources, getSettings } from '../lib/content';
 import { renderMarkdown, renderMarkdownInline } from '../lib/markdown';
 import type { HomeSection, Lang } from '../lib/types';
@@ -36,7 +37,7 @@ const otherLangs = { en: '/', zh: '/zh/', ja: '/ja/' } as const;
 type SectionView = {
   id: string;
   title: string;
-  render: 'about' | 'interests' | 'latest' | 'collections' | 'resources';
+  render: 'about' | 'interests' | 'latest' | 'collections' | 'resources' | 'sites';
 };
 
 const candidates: Array<SectionView | null> = [
@@ -45,6 +46,7 @@ const candidates: Array<SectionView | null> = [
   latestPosts.length ? { id: 'latest', title: t(lang, 'home.latest'), render: 'latest' } : null,
   collections.length ? { id: 'collections', title: t(lang, 'home.collections'), render: 'collections' } : null,
   resources.length ? { id: 'resources', title: t(lang, 'home.resources'), render: 'resources' } : null,
+  { id: 'sites', title: t(lang, 'home.sites'), render: 'sites' },
 ];
 
 const sections = candidates
@@ -205,6 +207,17 @@ const siteLd = {
                 </div>
               ))}
             </div>
+          </>
+        )}
+
+        {section.render === 'sites' && (
+          <>
+            <SectionHead
+              index={String(index + 1).padStart(2, '0')}
+              title={section.title}
+              note={t(lang, 'home.sitesIntro')}
+            />
+            <SiteNav lang={lang} />
           </>
         )}
       </div>

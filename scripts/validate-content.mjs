@@ -170,7 +170,7 @@ for (const lang of LANGS) {
     for (const id of home.featuredCollections ?? []) {
       if (!collectionIds.has(id)) warn(`home/${lang}.json: featured collection “${id}” does not exist.`);
     }
-    const validSections = ['about', 'interests', 'latest', 'collections', 'resources'];
+    const validSections = ['about', 'interests', 'latest', 'collections', 'resources', 'sites'];
     for (const section of home.sections ?? []) {
       if (!validSections.includes(section)) error(`home/${lang}.json: unknown section “${section}”.`);
     }

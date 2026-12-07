@@ -1,0 +1,386 @@
+/* ==========================================================================
+   Site network — a calm console for every subdomain
+   ========================================================================== */
+
+.site-net {
+  position: relative;
+  isolation: isolate;
+}
+
+/* ---------- Background radar ---------- */
+
+.site-radar {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  z-index: -1;
+  width: 440px;
+  height: 440px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 16%, transparent);
+  border-radius: 50%;
+  opacity: 0.6;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.site-radar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--accent) 9%, transparent),
+    transparent 52deg,
+    transparent 360deg
+  );
+  animation: site-radar-spin 26s linear infinite;
+}
+
+.site-radar::after {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 10%, transparent);
+  border-radius: 50%;
+}
+
+html[data-theme="light"] .site-radar {
+  opacity: 0.4;
+}
+
+@keyframes site-radar-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Console strip ---------- */
+
+.net-console {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.4rem;
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--bg-2) 45%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.net-console-label {
+  color: var(--muted);
+}
+
+.net-console-label::after {
+  content: "▍";
+  margin-left: 0.4rem;
+  color: var(--accent);
+  animation: site-cursor 1.2s steps(1, end) infinite;
+}
+
+@keyframes site-cursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.net-console-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.1rem;
+  margin-left: auto;
+}
+
+.net-console-stats .stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.net-console-stats b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-console-stats .led {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.led[data-tone="live"] {
+  background: var(--emphasis);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--emphasis) 65%, transparent);
+}
+
+.led[data-tone="building"] {
+  background: var(--accent-2);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent-2) 65%, transparent);
+}
+
+.led[data-tone="restricted"] {
+  background: var(--faint);
+}
+
+.net-console-date {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Node grid ---------- */
+
+.site-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-grid > li {
+  display: flex;
+}
+
+.site-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 1.05rem 1.2rem 0.95rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-2) 58%, transparent);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    border-color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+
+.site-node[data-status="live"] { --node-tone: var(--emphasis); }
+.site-node[data-status="building"] { --node-tone: var(--accent-2); }
+.site-node[data-status="restricted"] { --node-tone: var(--faint); }
+
+.site-node:hover,
+.site-node:focus-visible {
+  border-color: color-mix(in srgb, var(--node-tone) 55%, var(--line));
+  background: color-mix(in srgb, var(--bg-2) 82%, transparent);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+/* HUD corner brackets: present at rest, widening on hover. */
+.site-node::before,
+.site-node::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid color-mix(in srgb, var(--node-tone) 32%, transparent);
+  pointer-events: none;
+  transition: width 0.3s var(--ease), height 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.site-node::before {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.site-node::after {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.site-node:hover::before,
+.site-node:hover::after,
+.site-node:focus-visible::before,
+.site-node:focus-visible::after {
+  width: 24px;
+  height: 24px;
+  border-color: var(--node-tone);
+}
+
+/* A single scan pass on hover, like a terminal refreshing a line. */
+.node-scan {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 45%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--accent) 8%, transparent),
+    transparent
+  );
+  transform: translateY(-140%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.9s var(--ease), opacity 0.25s var(--ease);
+}
+
+.site-node:hover .node-scan {
+  transform: translateY(330%);
+  opacity: 1;
+}
+
+/* ---------- Card contents ---------- */
+
+.node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.node-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--node-tone);
+}
+
+.node-led {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 7px color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.site-node[data-status="live"] .node-led { animation: site-led 2.6s ease-in-out infinite; }
+.site-node[data-status="building"] .node-led { animation: site-led 1.7s ease-in-out infinite; }
+
+@keyframes site-led {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.node-domain {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--node-tone) 45%, var(--muted));
+}
+
+.node-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.55rem;
+  margin: 0.1rem 0 0;
+  font-size: 1.16rem;
+  font-weight: 550;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.node-alias {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+}
+
+.node-blurb {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.node-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.node-open {
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s var(--ease);
+}
+
+.site-node:hover .node-open,
+.site-node:focus-visible .node-open {
+  color: var(--accent-2);
+}
+
+.node-arrow {
+  display: inline-block;
+  transition: transform 0.25s var(--ease);
+}
+
+.site-node:hover .node-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1040px) {
+  .site-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .site-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .site-radar {
+    display: none;
+  }
+
+  .net-console {
+    font-size: 0.56rem;
+  }
+
+  .net-console-stats {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  .site-radar {
+    display: none;
+  }
+
+  .site-node {
+    break-inside: avoid;
+  }
+}
