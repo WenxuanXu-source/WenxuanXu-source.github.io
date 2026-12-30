@@ -41,7 +41,7 @@ const byStatus: Record<SiteNodeStatus, typeof indexed> = {
    restricted outer ring. Angles are hand-offset per ring for asymmetry. */
 const rings: Array<{ items: typeof indexed; radius: number; offset: number; step: number }> = [
   { items: byStatus.live.slice(0, 5), radius: 18, offset: -90, step: 72 },
-  { items: byStatus.live.slice(5), radius: 28, offset: -68, step: 45 },
+  { items: byStatus.live.slice(5), radius: 28, offset: -68, step: 40 },
   { items: byStatus.building, radius: 37, offset: -72, step: 90 },
   { items: byStatus.restricted, radius: 44, offset: -48, step: 120 },
 ];

@@ -274,4 +274,17 @@ export const SITE_NODES: SiteNode[] = [
       ja: '站群の記録簿。基線・更新日誌・週報。',
     },
   },
+  {
+    id: 'stock',
+    domain: 'stock.wenxuanxu.uk',
+    url: 'https://stock.wenxuanxu.uk/',
+    status: 'live',
+    spec: '8 FOCUS · ARGUS',
+    names: { en: 'Wenxuan Xu Stock', zh: '美股觀察', ja: '米国株観測' },
+    blurbs: {
+      en: 'Eight focus stocks and US market trends, studied through ARGUS data and historical evidence.',
+      zh: '聚焦八檔股票，追蹤美股走勢，以 ARGUS 資料與歷史證據研究未來情境。',
+      ja: '八つの注目銘柄と米国株の動きを、ARGUS のデータと歴史的証拠で読む。',
+    },
+  },
 ];
